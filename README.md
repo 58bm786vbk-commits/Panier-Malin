@@ -15,7 +15,7 @@ Le manifeste est fourni par `manifest.webmanifest`. Le service worker `sw.js` me
 ## Fonctions locales présentes
 
 - Navigation mobile à cinq onglets : Accueil, Mes listes, Assistant, Offres et Mon compte.
-- Listes de courses avec ajout, coche, suppression et choix d'un magasin.
+- Listes de courses avec ajout, coche, suppression, filtres (tout / à acheter / acheté), quantités, prix unitaires et estimation du total.
 - Catalogue de 104 recettes, portions ajustables, fiches de préparation et favoris.
 - Ajout des ingrédients d'une recette à la liste, avec filtrage temporaire des ingrédients ajoutés.
 - Tirage des menus sans répétition avant d'avoir parcouru le catalogue ; le début du cycle suivant évite les quatre derniers plats.
