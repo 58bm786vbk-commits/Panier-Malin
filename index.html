@@ -1399,7 +1399,7 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
 
   var assistantHistory=[];
   try{assistantHistory=JSON.parse(localStorage.getItem('panierMalin:assistantHistory')||'[]');if(!Array.isArray(assistantHistory))assistantHistory=[];}catch(e){assistantHistory=[];}
-  function assistantNormalize(value){return String(value||'').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}
+  function assistantNormalize(value){return String(value||'').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function assistantSave(){assistantHistory=assistantHistory.slice(-30);try{localStorage.setItem('panierMalin:assistantHistory',JSON.stringify(assistantHistory));}catch(e){}}
   function assistantRender(){
     var box=document.getElementById('assistantConversation');if(!box)return;
@@ -1415,12 +1415,12 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   }
   function assistantReply(question){
     var q=assistantNormalize(question);
-    if(/\\b(liste|panier|courses|acheter|achats)\\b/.test(q)){
+    if(/\b(liste|panier|courses|acheter|achats)\b/.test(q)){
       var total=courseItems.length,remainingCount=courseItems.filter(function(x){return !x.done;}).length;
       return {text:total?'Ta liste contient '+total+' article'+(total>1?'s':'')+'. Il t’en reste '+remainingCount+' à acheter.':'Ta liste est vide pour le moment. Tu peux ajouter des articles ou les ingrédients d’une recette.',action:'list'};
     }
-    if(/\\b(promo|promos|promotion|offre|offres|cashback|remboursement|catalogue)\\b/.test(q))return {text:'Tu peux consulter les catalogues des enseignes et ouvrir tes plateformes de cashback dans l’espace Offres. Les demandes de remboursement restent à valider directement sur les services concernés.',action:'offres'};
-    if(/\\b(economie|economies|gain|gains)\\b/.test(q))return {text:'Tes économies enregistrées sont disponibles dans Mon compte → Mes économies. Tu peux y ajouter tes gains manuellement.',action:'offres'};
+    if(/\b(promo|promos|promotion|offre|offres|cashback|remboursement|catalogue)\b/.test(q))return {text:'Tu peux consulter les catalogues des enseignes et ouvrir tes plateformes de cashback dans l’espace Offres. Les demandes de remboursement restent à valider directement sur les services concernés.',action:'offres'};
+    if(/\b(economie|economies|gain|gains)\b/.test(q))return {text:'Tes économies enregistrées sont disponibles dans Mon compte → Mes économies. Tu peux y ajouter tes gains manuellement.',action:'offres'};
     var stop=['avec','pour','quoi','faire','cuisiner','recette','recettes','repas','idee','idees','trouve','moi','une','des','les','dans','mon','ma','mes','est','que','comment','veux','voudrais','donne'];
     var terms=q.split(/[^a-z0-9]+/).filter(function(x){return x.length>=4&&!stop.includes(x);});
     var matches=pool.map(function(r){
