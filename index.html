@@ -675,6 +675,15 @@ main{padding:4px 16px 112px}
 .account-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:14px;padding:12px;color:var(--green)}
 .account-shortcuts button span{font-size:20px;font-weight:800}.account-shortcuts b{font-size:12px}.account-shortcuts small{font-size:10px;color:var(--muted)}
 @media(min-width:600px){body{padding:0}.app{min-height:100vh;border-radius:0;box-shadow:none}nav{bottom:0!important}.bottom-navigation{bottom:0!important}}
+
+.home-banner{position:relative;min-height:150px;overflow:hidden;border-radius:18px;margin:14px 0 18px;background:#174B38;color:#fff;box-shadow:var(--shadow)}
+.home-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.34}
+.home-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,61,42,.96) 0%,rgba(17,61,42,.78) 58%,rgba(17,61,42,.12) 100%)}
+.home-banner-copy{position:relative;z-index:1;max-width:78%;padding:17px}
+.home-banner-copy>span{font-size:8px;font-weight:800;letter-spacing:1.2px;color:#EBD29A}
+.home-banner-copy h2{font-size:17px;line-height:1.2;margin:5px 0;color:#fff}
+.home-banner-copy p{font-size:10px;line-height:1.4;margin:0 0 10px;color:#F1F4ED}
+.home-banner-copy button{border:0;border-radius:99px;background:#fff;color:#174B38;padding:8px 12px;font:800 10px 'Manrope',sans-serif}
 </style>
 </head>
 <body>
@@ -701,6 +710,10 @@ main{padding:4px 16px 112px}
         </div>
         <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%"></div></div>
       </div>
+      <section class="home-banner">
+        <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1100&q=85" alt="Légumes frais et produits du marché" loading="lazy">
+        <div class="home-banner-copy"><span>LE BON PLAN AU QUOTIDIEN</span><h2>Vos courses, vos économies.</h2><p>Préparez vos achats et retrouvez vos avantages au même endroit.</p><button type="button" onclick="goTo('offres')">Parcourir les offres</button></div>
+      </section>
       <div class="section-title first">Accès rapide</div>
       <div class="quick-grid">
   <div class="quick-card" onclick="goTo('liste')">
