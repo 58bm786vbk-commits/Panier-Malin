@@ -684,6 +684,20 @@ main{padding:4px 16px 112px}
 .home-banner-copy h2{font-size:17px;line-height:1.2;margin:5px 0;color:#fff}
 .home-banner-copy p{font-size:10px;line-height:1.4;margin:0 0 10px;color:#F1F4ED}
 .home-banner-copy button{border:0;border-radius:99px;background:#fff;color:#174B38;padding:8px 12px;font:800 10px 'Manrope',sans-serif}
+
+/* Tableau de bord compact : repas et suivi des économies */
+.home-feature-grid{display:grid;grid-template-columns:1fr;gap:10px;margin:17px 0 8px}
+.home-feature{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:11px;align-items:start;background:#FFFEFA;border:1px solid rgba(23,75,56,.10);border-radius:17px;padding:13px;box-shadow:0 6px 18px rgba(24,56,39,.055)}
+.home-feature-light{background:linear-gradient(135deg,#F0F5EF,#FFFEFA)}
+.home-feature-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#E6F0E7;font-size:20px}
+.home-feature-kicker{font-size:8px;font-weight:800;letter-spacing:1px;color:#7A8A7B}
+.home-feature h2{font-size:14px;line-height:1.25;color:#174B38;margin:3px 0 4px}
+.home-feature p{font-size:10px;line-height:1.45;color:#758176;margin:0}
+.home-feature button{grid-column:2;border:0;background:transparent;color:#174B38;text-align:left;font:800 10px 'Manrope',sans-serif;padding:9px 0 0}
+.home-feature button span{font-size:15px;margin-left:4px}
+.page-back-row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
+.page-back-row button{border:0;background:#E6F0E7;color:#174B38;border-radius:999px;padding:8px 11px;font:800 10px 'Manrope',sans-serif}
+.page-back-row span{font-size:8px;font-weight:800;letter-spacing:1px;color:#829084}
 </style>
 </head>
 <body>
@@ -740,6 +754,18 @@ main{padding:4px 16px 112px}
     <div class="d">Fidélité et avantages</div>
   </div>
 </div>
+      <section class="home-feature-grid" aria-label="Vos raccourcis">
+        <article class="home-feature">
+          <div class="home-feature-icon">🍽️</div>
+          <div><span class="home-feature-kicker">À PRÉPARER</span><h2>Votre prochain repas</h2><p>Parcourez les idées de menus et ajoutez les ingrédients à vos courses.</p></div>
+          <button type="button" onclick="goTo('assistant')">Trouver une idée <span>→</span></button>
+        </article>
+        <article class="home-feature home-feature-light">
+          <div class="home-feature-icon">💶</div>
+          <div><span class="home-feature-kicker">VOTRE SUIVI</span><h2>Mes économies</h2><p>Retrouvez les gains que vous avez enregistrés et leur historique.</p></div>
+          <button type="button" onclick="goTo('gains')">Voir mes économies <span>→</span></button>
+        </article>
+      </section>
 </section>
 
         <section class="screen" id="screen-assistant">
@@ -827,6 +853,7 @@ main{padding:4px 16px 112px}
     </section>
 
     <section class="screen" id="screen-gains">
+      <div class="page-back-row"><button type="button" onclick="goTo('compte')" aria-label="Retour à mon compte">← Mon compte</button><span>MES ÉCONOMIES</span></div>
       <div class="sticker" style="margin-bottom:14px;">
         <div class="tag-corner">CUMULÉ</div>
         <div class="label">DEPUIS LE DÉBUT</div>
@@ -908,8 +935,12 @@ async function loadState(){
 }
 function goTo(screen){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById('screen-' + screen).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === screen));
+  const target=document.getElementById('screen-' + screen);
+  if(!target)return;
+  target.classList.add('active');
+  const navScreen=screen==='gains'?'compte':screen;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === navScreen));
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 const RECIPES = [
   { id:"pates-tomate", name:"🍝 Pâtes à la tomate", note:"Un plat simple et rapide", ingredients:[{q:200,u:"g",n:"pâtes"},{q:250,u:"g",n:"tomates concassées"},{q:1,u:"",n:"oignon"},{q:1,u:"c. à soupe",n:"huile d’olive"}] },
