@@ -1061,8 +1061,10 @@ function renderHomeBasket(){
   if(!summary)return;
   const total=courseItems.length;
   const remaining=courseItems.filter(item=>!item.done).length;
+  const priced=courseItems.filter(item=>Number(item.price)>0);
+  const estimated=priced.reduce((sum,item)=>sum+(Number(item.price)||0)*(Math.max(1,Number(item.quantity)||1)),0);
   if(!total){summary.textContent="Votre liste est vide pour le moment. Ajoutez vos premiers articles.";return;}
-  summary.textContent=total+" article"+(total>1?"s":"")+" dans votre liste · "+remaining+" à acheter";
+  summary.textContent=total+" article"+(total>1?"s":"")+" dans votre liste · "+remaining+" à acheter"+(priced.length?" · estimation "+fmtEUR(estimated):"");
 }
 function renderChecklist(section, containerId){
   const container = document.getElementById(containerId);
