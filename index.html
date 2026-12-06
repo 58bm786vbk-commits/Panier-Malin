@@ -732,6 +732,22 @@ main{padding:4px 16px 112px}
 .assistant-composer button{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:#174B38;color:#fff;font-size:19px;font-weight:800}
 .assistant-disclaimer{font-size:9px;color:var(--muted);line-height:1.4;margin:8px 1px 0}
 .assistant-recipe-actions{display:flex;flex-wrap:wrap;gap:6px}.assistant-action-link{align-self:flex-start;border:0;background:transparent;color:#174B38;font:800 10px 'Manrope',sans-serif;padding:4px 0}
+
+.course-filter-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.course-filter-tabs button{border:1px solid var(--rule);border-radius:999px;background:#FFFEFA;color:#657368;padding:9px 5px;font:700 10px 'Manrope',sans-serif}
+.course-filter-tabs button.active{background:#174B38;border-color:#174B38;color:#fff}
+.course-filter-tabs span{opacity:.8;margin-left:3px}
+.course-item-row .step-info{min-width:0;flex:1}
+.course-item-meta{font-size:10px;color:#7A877D;margin-top:3px}
+.course-item-row .step-actions button{cursor:pointer}
+.course-item-row .check-btn{border:0}
+.course-list-summary{font-size:10px;color:#627567;background:#EAF2E9;border-radius:11px;padding:10px 12px;margin:8px 0 12px}
+.recipe-list-filter{background:var(--green-soft);border:1px solid var(--rule);border-radius:14px;padding:11px;margin:0 0 10px;font-size:11px;color:var(--green)}
+.recipe-list-filter button{margin-top:8px;border:0;border-radius:10px;padding:8px 10px;background:#174B38;color:#fff;font:800 10px 'Manrope',sans-serif}
+.course-add-row{display:grid;grid-template-columns:minmax(0,1fr) 54px 82px auto;gap:6px}
+.course-add-row input{min-width:0;width:100%;font-size:11px;padding:10px 7px}
+.course-add-row button{padding:0 10px;font-size:10px;white-space:nowrap}
+@media(max-width:360px){.course-add-row{grid-template-columns:minmax(0,1fr) 52px 74px}.course-add-row button{grid-column:1/-1;min-height:38px}}
 </style>
 </head>
 <body>
@@ -855,11 +871,19 @@ main{padding:4px 16px 112px}
       <div class="note-box">
         Je n'ai pas encore d'accès direct aux promos en temps réel de chaque magasin — le bouton "Voir les promos" ouvre le site de l'enseigne pour vérifier manuellement.
       </div>
-      <div class="section-title">2. Articles à acheter</div>
+      <div class="section-title">2. Articles de ma liste</div>
+      <div class="course-filter-tabs" role="group" aria-label="Filtrer les articles">
+        <button type="button" class="active" data-course-filter="all" onclick="setCourseFilter('all')">Tout <span id="courseCountAll">0</span></button>
+        <button type="button" data-course-filter="todo" onclick="setCourseFilter('todo')">À acheter <span id="courseCountTodo">0</span></button>
+        <button type="button" data-course-filter="done" onclick="setCourseFilter('done')">Acheté <span id="courseCountDone">0</span></button>
+      </div>
       <div id="listCourses"></div>
-      <div class="add-row">
-        <input type="text" id="newCourseItem" placeholder="+ ajouter un article...">
-        <button onclick="addCourseItem()">OK</button>
+      <div id="courseListSummary" class="course-list-summary"></div>
+      <div class="add-row course-add-row">
+        <input type="text" id="newCourseItem" placeholder="+ ajouter un article..." aria-label="Nom de l'article">
+        <input type="number" id="newCourseQty" min="1" max="99" step="1" value="1" aria-label="Quantité">
+        <input type="number" id="newCoursePrice" min="0" step="0.01" placeholder="Prix €" aria-label="Prix unitaire en euros">
+        <button onclick="addCourseItem()">Ajouter</button>
       </div>
     </section>
 
@@ -978,7 +1002,7 @@ const DEFAULT_STORES = [
   { id:'s3', enseigne:'Lidl', ville:'', promoUrl:'https://www.lidl.fr' },
 ];
 
-let items = null, checked = {}, gains = [], stores = [], selectedStoreId = null, courseItems = [], loyaltyCards = [], weekKey = '';
+let items = null, checked = {}, gains = [], stores = [], selectedStoreId = null, courseItems = [], loyaltyCards = [], weekKey = '', courseStatusFilter = 'all';
 
 function getWeekKey(d){
   const date = new Date(d);
@@ -1127,45 +1151,71 @@ function addStore(){
   safeSet('stores', JSON.stringify(stores)); safeSet('selectedStoreId', selectedStoreId);
   renderStoreSelect();
 }
+function setCourseFilter(filter){
+  courseStatusFilter=['all','todo','done'].includes(filter)?filter:'all';
+  renderCourseItems();
+}
 function renderCourseItems(){
-  const container = document.getElementById('listCourses');
-  container.innerHTML = '';
-  let activeFilter=null;
-  try{activeFilter=JSON.parse(localStorage.getItem('panierMalin:recipeListFilter')||'null');}catch(e){activeFilter=null;}
-  if (!courseItems.length){ container.innerHTML = '<div class="empty-note">Ta liste est vide, ajoute un article ci-dessous 👇</div>'; return; }
-  let visibleItems=activeFilter&&Array.isArray(activeFilter.ids)?courseItems.filter(it=>activeFilter.ids.includes(it.id)):courseItems;
-  if(activeFilter){
+  const container=document.getElementById('listCourses');
+  if(!container)return;
+  container.innerHTML='';
+  let recipeFilter=null;
+  try{recipeFilter=JSON.parse(localStorage.getItem('panierMalin:recipeListFilter')||'null');}catch(e){recipeFilter=null;}
+  const baseItems=recipeFilter&&Array.isArray(recipeFilter.ids)?courseItems.filter(it=>recipeFilter.ids.includes(it.id)):courseItems;
+  const total=baseItems.length,done=baseItems.filter(it=>it.done).length,todo=total-done;
+  const counts={all:total,todo:todo,done:done};
+  Object.keys(counts).forEach(function(key){
+    const node=document.getElementById('courseCount'+key.charAt(0).toUpperCase()+key.slice(1));
+    if(node)node.textContent=counts[key];
+  });
+  document.querySelectorAll('[data-course-filter]').forEach(function(button){button.classList.toggle('active',button.dataset.courseFilter===courseStatusFilter);});
+  if(recipeFilter){
     const filterBox=document.createElement('div');
-    filterBox.style.cssText='background:var(--green-soft);border:1px solid var(--rule);border-radius:16px;padding:12px;margin:0 0 12px';
-    filterBox.innerHTML='<div style="font-weight:800;color:var(--green);margin:0 0 8px">Ingrédients de '+escapeHtml(activeFilter.name||'la recette')+'</div><button type="button" style="border:0;border-radius:11px;padding:9px 12px;background:var(--green);color:#fff;font-weight:800">Afficher toute ma liste ('+courseItems.length+')</button>';
-    filterBox.querySelector('button').onclick=()=>{localStorage.removeItem('panierMalin:recipeListFilter');renderCourseItems();};
+    filterBox.className='recipe-list-filter';
+    filterBox.innerHTML='<div>Ingrédients de <b>'+escapeHtml(recipeFilter.name||'la recette')+'</b></div><button type="button">Afficher toute ma liste ('+courseItems.length+')</button>';
+    filterBox.querySelector('button').onclick=function(){localStorage.removeItem('panierMalin:recipeListFilter');renderCourseItems();};
     container.appendChild(filterBox);
   }
-  if(!visibleItems.length){container.insertAdjacentHTML('beforeend','<div class="empty-note">Aucun ingrédient de cette recette ne reste dans la liste.</div>');return;}
-  visibleItems.forEach(it => {
-    const row = document.createElement('div');
-    row.className = 'step-card' + (it.done ? ' done' : '');
-    row.innerHTML = '<div class="badge">🛒</div><div class="step-info"><div class="t">'+escapeHtml(it.label)+'</div></div><div class="step-actions"><div class="check-btn" data-ctoggle="'+it.id+'">'+(it.done ? '✓' : '')+'</div><div class="del-x" data-cdel="'+it.id+'">×</div></div>';
-    container.appendChild(row);
-  });
-  container.querySelectorAll('[data-ctoggle]').forEach(b => b.onclick = () => {
-    const item = courseItems.find(i => i.id === b.dataset.ctoggle);
-    if (item) item.done = !item.done;
-    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
-  });
-  container.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => {
-    courseItems = courseItems.filter(i => i.id !== b.dataset.cdel);
-    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
-  });
+  if(!courseItems.length){
+    container.insertAdjacentHTML('beforeend','<div class="empty-note">Ta liste est vide, ajoute un article ci-dessous 👇</div>');
+  }else{
+    const visibleItems=baseItems.filter(function(it){return courseStatusFilter==='all'||(courseStatusFilter==='done'?!!it.done:!it.done);});
+    if(!visibleItems.length)container.insertAdjacentHTML('beforeend','<div class="empty-note">Aucun article dans cette catégorie pour le moment.</div>');
+    visibleItems.forEach(function(it){
+      const qty=Math.max(1,Number(it.quantity)||1),price=Math.max(0,Number(it.price)||0),lineTotal=qty*price;
+      const details=[qty>1?'× '+qty:'',price>0?fmtEUR(lineTotal):''].filter(Boolean).join(' · ');
+      const row=document.createElement('div');
+      row.className='step-card course-item-row'+(it.done?' done':'');
+      row.innerHTML='<div class="badge">🛒</div><div class="step-info"><div class="t">'+escapeHtml(it.label)+'</div>'+(details?'<div class="course-item-meta">'+escapeHtml(details)+'</div>':'')+'</div><div class="step-actions"><button type="button" class="check-btn" data-ctoggle="'+escapeHtml(it.id)+'" aria-label="'+(it.done?'Marquer non acheté':'Marquer acheté')+'">'+(it.done?'✓':'')+'</button><button type="button" class="del-x" data-cdel="'+escapeHtml(it.id)+'" aria-label="Supprimer l’article">×</button></div>';
+      container.appendChild(row);
+    });
+  }
+  container.querySelectorAll('[data-ctoggle]').forEach(function(button){button.onclick=function(){
+    const item=courseItems.find(i=>String(i.id)===button.dataset.ctoggle);if(item)item.done=!item.done;
+    safeSet('courseItems',JSON.stringify(courseItems));renderCourseItems();renderHomeBasket();
+  };});
+  container.querySelectorAll('[data-cdel]').forEach(function(button){button.onclick=function(){
+    courseItems=courseItems.filter(i=>String(i.id)!==button.dataset.cdel);
+    safeSet('courseItems',JSON.stringify(courseItems));renderCourseItems();renderHomeBasket();
+  };});
+  const summary=document.getElementById('courseListSummary');
+  if(summary){
+    const priced=baseItems.filter(it=>Number(it.price)>0);
+    const estimated=priced.reduce((sum,it)=>sum+(Number(it.price)||0)*(Math.max(1,Number(it.quantity)||1)),0);
+    summary.textContent=total?todo+' à acheter · '+done+' acheté'+(done>1?'s':'')+(priced.length?' · Total estimé : '+fmtEUR(estimated):' · Ajoute les prix pour estimer ton panier'):'Ajoute les prix des articles pour estimer ton panier.';
+  }
   renderHomeBasket();
 }
 function addCourseItem(){
-  const input = document.getElementById('newCourseItem');
-  const val = input.value.trim();
-  if (!val) return;
-  courseItems.push({ id:'c'+Date.now(), label: val, done:false });
-  input.value = '';
-  safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
+  const input=document.getElementById('newCourseItem'),val=input.value.trim();
+  if(!val)return;
+  const quantity=Math.max(1,Math.min(99,Math.floor(Number(document.getElementById('newCourseQty').value)||1)));
+  const priceValue=document.getElementById('newCoursePrice').value;
+  const price=priceValue===''?0:Number(priceValue);
+  if(!Number.isFinite(price)||price<0){return;}
+  courseItems.push({id:'c'+Date.now(),label:val,quantity:quantity,price:price,done:false});
+  input.value='';document.getElementById('newCourseQty').value='1';document.getElementById('newCoursePrice').value='';
+  safeSet('courseItems',JSON.stringify(courseItems));renderCourseItems();renderHomeBasket();
 }
 function renderLoyaltyCards(){
   const container = document.getElementById('loyaltyList');
