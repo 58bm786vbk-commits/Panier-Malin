@@ -698,6 +698,9 @@ main{padding:4px 16px 112px}
 .page-back-row{display:flex;align-items:center;justify-content:space-between;margin:2px 0 14px}
 .page-back-row button{border:0;background:#E6F0E7;color:#174B38;border-radius:999px;padding:8px 11px;font:800 10px 'Manrope',sans-serif}
 .page-back-row span{font-size:8px;font-weight:800;letter-spacing:1px;color:#829084}
+
+.home-basket-feature{background:linear-gradient(135deg,#E8F1E8,#FFFEFA)}
+.home-basket-feature .home-feature-icon{background:#DCEBDD}
 </style>
 </head>
 <body>
@@ -742,10 +745,10 @@ main{padding:4px 16px 112px}
     <div class="d">Consulte les promotions</div>
   </div>
 
-  <div class="quick-card" onclick="goTo('offres')">
+  <div class="quick-card" onclick="goTo('assistant')">
     <div class="emoji">✨</div>
     <div class="t">Assistant malin</div>
-    <div class="d">Tes économies au quotidien</div>
+    <div class="d">Idées de repas et recettes</div>
   </div>
 
   <div class="quick-card" onclick="goTo('compte')">
@@ -755,6 +758,11 @@ main{padding:4px 16px 112px}
   </div>
 </div>
       <section class="home-feature-grid" aria-label="Vos raccourcis">
+        <article class="home-feature home-basket-feature">
+          <div class="home-feature-icon">🛒</div>
+          <div><span class="home-feature-kicker">VOTRE PANIER</span><h2>Panier en cours</h2><p id="homeBasketSummary">Votre liste de courses est prête à être complétée.</p></div>
+          <button type="button" onclick="goTo('liste')">Ouvrir ma liste <span>→</span></button>
+        </article>
         <article class="home-feature">
           <div class="home-feature-icon">🍽️</div>
           <div><span class="home-feature-kicker">À PRÉPARER</span><h2>Votre prochain repas</h2><p>Parcourez les idées de menus et ajoutez les ingrédients à vos courses.</p></div>
@@ -955,7 +963,15 @@ function renderRecipes(){const container=document.getElementById("recipeList");i
 function addRecipeIngredients(recipeId){const recipe=RECIPES.find(r=>r.id===recipeId);if(!recipe)return;const servings=getMenuServings();recipe.ingredients.forEach((ingredient,index)=>{courseItems.push({id:"r"+Date.now()+index,label:formatIngredient(ingredient.q,ingredient.u,ingredient.n,servings),done:false});});safeSet("courseItems",JSON.stringify(courseItems));renderCourseItems();goTo("liste");}
 function renderAll(){
   renderChecklist('before', 'listBefore'); renderChecklist('after', 'listAfter');
-  renderProgress(); renderGains(); renderStoreSelect(); renderCourseItems(); renderLoyaltyCards(); renderRecipes();
+  renderProgress(); renderGains(); renderStoreSelect(); renderCourseItems(); renderHomeBasket(); renderLoyaltyCards(); renderRecipes();
+}
+function renderHomeBasket(){
+  const summary=document.getElementById('homeBasketSummary');
+  if(!summary)return;
+  const total=courseItems.length;
+  const remaining=courseItems.filter(item=>!item.done).length;
+  if(!total){summary.textContent="Votre liste est vide pour le moment. Ajoutez vos premiers articles.";return;}
+  summary.textContent=total+" article"+(total>1?"s":"")+" dans votre liste · "+remaining+" à acheter";
 }
 function renderChecklist(section, containerId){
   const container = document.getElementById(containerId);
@@ -1068,12 +1084,13 @@ function renderCourseItems(){
   container.querySelectorAll('[data-ctoggle]').forEach(b => b.onclick = () => {
     const item = courseItems.find(i => i.id === b.dataset.ctoggle);
     if (item) item.done = !item.done;
-    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems();
+    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
   });
   container.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => {
     courseItems = courseItems.filter(i => i.id !== b.dataset.cdel);
-    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems();
+    safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
   });
+  renderHomeBasket();
 }
 function addCourseItem(){
   const input = document.getElementById('newCourseItem');
@@ -1081,7 +1098,7 @@ function addCourseItem(){
   if (!val) return;
   courseItems.push({ id:'c'+Date.now(), label: val, done:false });
   input.value = '';
-  safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems();
+  safeSet('courseItems', JSON.stringify(courseItems)); renderCourseItems(); renderHomeBasket();
 }
 function renderLoyaltyCards(){
   const container = document.getElementById('loyaltyList');
