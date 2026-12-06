@@ -702,6 +702,18 @@ main{padding:4px 16px 112px}
 
 .home-basket-feature{background:linear-gradient(135deg,#E8F1E8,#FFFEFA)}
 .home-basket-feature .home-feature-icon{background:#DCEBDD}
+
+.cashback-platform-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.cashback-platform-grid a{display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--card);border:1px solid var(--rule);border-radius:14px;text-decoration:none;color:var(--green);box-shadow:var(--shadow)}
+.cashback-platform-grid a:last-child{grid-column:1/-1}
+.cashback-platform-grid b{font-size:12px}.cashback-platform-grid span{font-size:9px;line-height:1.35;color:var(--muted)}
+.gift-wallet-card{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:9px 0;padding:13px;border:1px solid var(--rule);border-radius:15px;background:linear-gradient(135deg,#174B38,#286348);color:#fff}
+.gift-wallet-store{display:block;font-weight:800;font-size:13px}.gift-wallet-card small{display:block;margin-top:4px;color:#E5EFE7;font-size:10px}.gift-wallet-card strong{font-size:18px}
+.gift-wallet-actions{grid-column:1/-1;display:flex;gap:8px}.gift-wallet-actions button{border:0;border-radius:9px;padding:8px 11px;background:#fff;color:#174B38;font:800 10px 'Manrope',sans-serif}.gift-wallet-actions button:last-child{background:transparent;color:#fff;border:1px solid #ffffff66}
+.gift-code-modal{display:none;position:fixed;inset:0;z-index:110;background:rgba(15,35,25,.72);align-items:center;justify-content:center;padding:18px}.gift-code-modal.open{display:flex}
+.gift-code-sheet{width:100%;max-width:380px;background:#FFFEFA;border-radius:22px;padding:24px;text-align:center;position:relative;box-shadow:0 20px 60px #102d1d44}
+.gift-code-sheet>span{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#7A877D}.gift-code-sheet h2{color:#174B38;font-size:21px;margin:10px 0}.gift-code-sheet p{font:800 20px ui-monospace,monospace;overflow-wrap:anywhere;padding:16px 8px;background:#E6F0E7;border-radius:12px}.gift-code-sheet small{font-size:10px;line-height:1.5;color:#7A877D}
+.gift-code-close{position:absolute;right:12px;top:10px;border:0;background:#E6F0E7;color:#174B38;border-radius:50%;width:30px;height:30px;font-size:20px}
 </style>
 </head>
 <body>
@@ -836,6 +848,19 @@ main{padding:4px 16px 112px}
         <input type="text" id="newCardVille" placeholder="Ville / magasin (optionnel)">
         <button onclick="addLoyaltyCard()">Ajouter la carte</button>
       </div>
+      <div class="section-title">Mes cartes cadeaux</div>
+      <div class="section-sub">Enregistre le code et le solde de tes cartes. Les informations restent sur cet appareil.</div>
+      <div id="giftCardList"></div>
+      <div class="new-card-form gift-card-form">
+        <div class="t">+ Ajouter une carte cadeau</div>
+        <input type="text" id="giftStore" maxlength="50" placeholder="Enseigne (ex. Carrefour, Amazon)">
+        <input type="text" id="giftCode" maxlength="40" placeholder="Code de la carte">
+        <div class="two-columns">
+          <label>Montant initial (€)<input type="number" id="giftAmount" min="0" step="0.01" placeholder="50,00"></label>
+          <label>Solde restant (€)<input type="number" id="giftBalance" min="0" step="0.01" placeholder="25,00" required></label>
+        </div>
+        <button type="button" onclick="addGiftCard()">Enregistrer la carte cadeau</button>
+      </div>
     </section>
 
     <section class="screen" id="screen-offres">
@@ -844,6 +869,15 @@ main{padding:4px 16px 112px}
         <a href="https://www.carrefour.fr/promotions" target="_blank" rel="noopener noreferrer"><b>Carrefour</b><span>Voir les promotions ↗</span></a>
         <a href="https://www.e.leclerc" target="_blank" rel="noopener noreferrer"><b>E.Leclerc</b><span>Voir les offres ↗</span></a>
         <a href="https://www.lidl.fr" target="_blank" rel="noopener noreferrer"><b>Lidl</b><span>Voir les catalogues ↗</span></a>
+      </div>
+      <div class="section-title">Plateformes de cashback</div>
+      <div class="section-sub">Ouvre les services officiels pour consulter les offres et effectuer toi-même les demandes de remboursement.</div>
+      <div class="cashback-platform-grid">
+        <a href="https://www.shopmium.com/fr" target="_blank" rel="noopener noreferrer"><b>Shopmium</b><span>Offres et remboursements ↗</span></a>
+        <a href="https://www.poulpeo.com" target="_blank" rel="noopener noreferrer"><b>Poulpeo</b><span>Cashback en ligne ↗</span></a>
+        <a href="https://www.igraal.com" target="_blank" rel="noopener noreferrer"><b>iGraal</b><span>Cashback et bons plans ↗</span></a>
+        <a href="https://www.quoty.fr" target="_blank" rel="noopener noreferrer"><b>Quoty</b><span>Coupons et offres ↗</span></a>
+        <a href="https://www.google.com/maps/search/?api=1&query=supermarch%C3%A9+autour+de+moi" target="_blank" rel="noopener noreferrer"><b>Magasins autour de moi</b><span>Ouvrir la carte ↗</span></a>
       </div>
       <div class="section-title">Mes démarches cashback</div>
       <div class="section-sub">Cochez vos étapes avant et après les achats pour ne rien oublier.</div>
@@ -1322,6 +1356,35 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   jump.onclick=function(){var target=document.getElementById('menuFavoritesSection')||document.getElementById('favoriteMenuList');if(target)target.scrollIntoView({behavior:'smooth',block:'start'});};
   var favList=document.getElementById('favoriteMenuList');if(favList&&favList.parentElement)favList.parentElement.id='menuFavoritesSection';
   var styleFav=document.createElement('style');styleFav.textContent='.menu-fav-jump{width:100%;border:1px solid var(--green);border-radius:14px;padding:12px;margin:0 0 16px;background:var(--green-soft);color:var(--green);font:800 13px Manrope,sans-serif}.menu-fav-add{border:0;border-radius:10px;padding:9px 11px;background:var(--amber-soft);color:var(--green);font:800 11px Manrope,sans-serif;white-space:nowrap}.menu-fav-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.menu-fav-open{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--green);font-weight:800}';document.head.appendChild(styleFav);
+
+  var giftCards=[];
+  try{giftCards=JSON.parse(localStorage.getItem('panierMalin:giftCards')||'[]');if(!Array.isArray(giftCards))giftCards=[];}catch(e){giftCards=[];}
+  function saveGiftCards(){try{localStorage.setItem('panierMalin:giftCards',JSON.stringify(giftCards));}catch(e){toast('Impossible d’enregistrer : espace de stockage indisponible.');}}
+  function maskedGiftCode(code){var value=String(code||'');return value.length>4?'•••• •••• '+value.slice(-4):'••••';}
+  function renderGiftCards(){
+    var box=document.getElementById('giftCardList');if(!box)return;
+    if(!giftCards.length){box.innerHTML='<div class="empty-note">Aucune carte cadeau enregistrée.</div>';return;}
+    box.innerHTML=giftCards.map(function(card){return '<article class="gift-wallet-card"><div><span class="gift-wallet-store">'+escapeHtml(card.store)+'</span><small>Carte cadeau · '+maskedGiftCode(card.code)+'</small></div><strong>'+fmtEUR(Number(card.balance)||0)+'</strong><div class="gift-wallet-actions"><button type="button" data-gift-show="'+escapeHtml(card.id)+'">Afficher le code</button><button type="button" data-gift-delete="'+escapeHtml(card.id)+'" aria-label="Supprimer la carte cadeau">Supprimer</button></div></article>';}).join('');
+  }
+  window.addGiftCard=function(){
+    var store=document.getElementById('giftStore').value.trim(),code=document.getElementById('giftCode').value.trim(),amount=Number(document.getElementById('giftAmount').value)||0,balance=Number(document.getElementById('giftBalance').value);
+    if(!store||!code||!Number.isFinite(balance)||balance<0){toast('Renseigne l’enseigne, le code et un solde valide.');return;}
+    if(amount>0&&balance>amount){toast('Le solde ne peut pas dépasser le montant initial.');return;}
+    giftCards.push({id:'gift'+Date.now(),store:store,code:code,amount:amount,balance:balance});
+    saveGiftCards();renderGiftCards();
+    ['giftStore','giftCode','giftAmount','giftBalance'].forEach(function(id){document.getElementById(id).value='';});
+    toast('Carte cadeau enregistrée.');
+  };
+  var giftModal=document.createElement('div');giftModal.className='gift-code-modal';giftModal.id='giftCodeModal';giftModal.innerHTML='<div class="gift-code-sheet"><button type="button" class="gift-code-close" aria-label="Fermer">×</button><span>CARTE CADEAU</span><h2 id="giftModalStore"></h2><p id="giftModalCode"></p><small>Présente ce code en caisse ou dans l’application de l’enseigne. Vérifie les conditions de la carte.</small></div>';document.body.appendChild(giftModal);
+  giftModal.addEventListener('click',function(e){if(e.target===giftModal||e.target.closest('.gift-code-close'))giftModal.classList.remove('open');});
+  var giftList=document.getElementById('giftCardList');
+  if(giftList)giftList.addEventListener('click',function(e){
+    var show=e.target.closest('[data-gift-show]'),del=e.target.closest('[data-gift-delete]');
+    if(show){var card=giftCards.find(function(x){return x.id===show.dataset.giftShow;});if(card){document.getElementById('giftModalStore').textContent=card.store;document.getElementById('giftModalCode').textContent=card.code;giftModal.classList.add('open');}}
+    if(del){giftCards=giftCards.filter(function(x){return x.id!==del.dataset.giftDelete;});saveGiftCards();renderGiftCards();}
+  });
+  renderGiftCards();
+
   renderRecipes();renderFavoriteMenus();
 })();
 </script>
