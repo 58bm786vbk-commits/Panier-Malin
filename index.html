@@ -714,6 +714,9 @@ main{padding:4px 16px 112px}
 .gift-code-sheet{width:100%;max-width:380px;background:#FFFEFA;border-radius:22px;padding:24px;text-align:center;position:relative;box-shadow:0 20px 60px #102d1d44}
 .gift-code-sheet>span{font-size:9px;letter-spacing:1.5px;font-weight:800;color:#7A877D}.gift-code-sheet h2{color:#174B38;font-size:21px;margin:10px 0}.gift-code-sheet p{font:800 20px ui-monospace,monospace;overflow-wrap:anywhere;padding:16px 8px;background:#E6F0E7;border-radius:12px}.gift-code-sheet small{font-size:10px;line-height:1.5;color:#7A877D}
 .gift-code-close{position:absolute;right:12px;top:10px;border:0;background:#E6F0E7;color:#174B38;border-radius:50%;width:30px;height:30px;font-size:20px}
+
+.gift-wallet-toast{position:fixed;z-index:120;left:50%;bottom:88px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#174B38;color:#fff;border-radius:12px;padding:11px 15px;font:700 11px 'Manrope',sans-serif;box-shadow:0 8px 24px #102d1d33;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center}
+.gift-wallet-toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -1357,9 +1360,16 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   var favList=document.getElementById('favoriteMenuList');if(favList&&favList.parentElement)favList.parentElement.id='menuFavoritesSection';
   var styleFav=document.createElement('style');styleFav.textContent='.menu-fav-jump{width:100%;border:1px solid var(--green);border-radius:14px;padding:12px;margin:0 0 16px;background:var(--green-soft);color:var(--green);font:800 13px Manrope,sans-serif}.menu-fav-add{border:0;border-radius:10px;padding:9px 11px;background:var(--amber-soft);color:var(--green);font:800 11px Manrope,sans-serif;white-space:nowrap}.menu-fav-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.menu-fav-open{flex:1;min-width:0;border:0;background:none;text-align:left;color:var(--green);font-weight:800}';document.head.appendChild(styleFav);
 
+  function giftToast(message){
+    var node=document.getElementById('giftWalletToast');
+    if(!node){node=document.createElement('div');node.id='giftWalletToast';node.className='gift-wallet-toast';document.body.appendChild(node);}
+    node.textContent=message;node.classList.add('show');
+    clearTimeout(window.__giftWalletToastTimer);
+    window.__giftWalletToastTimer=setTimeout(function(){node.classList.remove('show');},2400);
+  }
   var giftCards=[];
   try{giftCards=JSON.parse(localStorage.getItem('panierMalin:giftCards')||'[]');if(!Array.isArray(giftCards))giftCards=[];}catch(e){giftCards=[];}
-  function saveGiftCards(){try{localStorage.setItem('panierMalin:giftCards',JSON.stringify(giftCards));}catch(e){toast('Impossible d’enregistrer : espace de stockage indisponible.');}}
+  function saveGiftCards(){try{localStorage.setItem('panierMalin:giftCards',JSON.stringify(giftCards));}catch(e){giftToast('Impossible d’enregistrer : espace de stockage indisponible.');}}
   function maskedGiftCode(code){var value=String(code||'');return value.length>4?'•••• •••• '+value.slice(-4):'••••';}
   function renderGiftCards(){
     var box=document.getElementById('giftCardList');if(!box)return;
@@ -1368,12 +1378,12 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   }
   window.addGiftCard=function(){
     var store=document.getElementById('giftStore').value.trim(),code=document.getElementById('giftCode').value.trim(),amount=Number(document.getElementById('giftAmount').value)||0,balance=Number(document.getElementById('giftBalance').value);
-    if(!store||!code||!Number.isFinite(balance)||balance<0){toast('Renseigne l’enseigne, le code et un solde valide.');return;}
-    if(amount>0&&balance>amount){toast('Le solde ne peut pas dépasser le montant initial.');return;}
+    if(!store||!code||!Number.isFinite(balance)||balance<0){giftToast('Renseigne l’enseigne, le code et un solde valide.');return;}
+    if(amount>0&&balance>amount){giftToast('Le solde ne peut pas dépasser le montant initial.');return;}
     giftCards.push({id:'gift'+Date.now(),store:store,code:code,amount:amount,balance:balance});
     saveGiftCards();renderGiftCards();
     ['giftStore','giftCode','giftAmount','giftBalance'].forEach(function(id){document.getElementById(id).value='';});
-    toast('Carte cadeau enregistrée.');
+    giftToast('Carte cadeau enregistrée.');
   };
   var giftModal=document.createElement('div');giftModal.className='gift-code-modal';giftModal.id='giftCodeModal';giftModal.innerHTML='<div class="gift-code-sheet"><button type="button" class="gift-code-close" aria-label="Fermer">×</button><span>CARTE CADEAU</span><h2 id="giftModalStore"></h2><p id="giftModalCode"></p><small>Présente ce code en caisse ou dans l’application de l’enseigne. Vérifie les conditions de la carte.</small></div>';document.body.appendChild(giftModal);
   giftModal.addEventListener('click',function(e){if(e.target===giftModal||e.target.closest('.gift-code-close'))giftModal.classList.remove('open');});
