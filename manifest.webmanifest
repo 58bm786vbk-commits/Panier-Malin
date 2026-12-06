@@ -1,9 +1,12 @@
 {
   "name": "Panier Malin",
   "short_name": "Panier Malin",
-  "description": "Optimisez simplement vos courses alimentaires.",
+  "description": "Préparez vos repas, organisez vos courses et suivez vos économies.",
+  "id": "./",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#F6F5EE",
   "theme_color": "#174B38"
 }
