@@ -622,6 +622,59 @@
     nav{bottom:22px}
   }
 
+
+/* Refonte Panier Malin — décembre 2026 */
+:root{--cream:#F6F5EE;--card:#FFFEFA;--green:#174B38;--green-soft:#E6F0E7;--amber:#D6A347;--ink:#1E2A22;--muted:#7A877D;--rule:rgba(23,75,56,.12);--shadow:0 7px 22px rgba(24,56,39,.07)}
+html,body{background:var(--cream);color:var(--ink)}
+body{font-family:'Manrope',system-ui,sans-serif}
+.app{max-width:520px;background:var(--cream);min-height:100dvh}
+header{padding:18px 20px 12px;gap:12px}
+.app-icon{background:var(--green);border-radius:14px;box-shadow:none}
+header .titles h1{font-family:'Manrope',sans-serif;font-size:21px;font-weight:800;color:var(--green)}
+header .titles .sub{font-family:'Manrope',sans-serif;letter-spacing:.5px;font-size:10px}
+main{padding:4px 16px 112px}
+.section-title{font-family:'Manrope',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--green);margin:20px 0 11px}
+.section-sub{font-size:12px;line-height:1.55}
+.sticker{border-radius:20px;background:linear-gradient(130deg,#174B38,#286348);box-shadow:none;padding:20px;margin-bottom:13px}
+.sticker .amount{font-family:'Manrope',sans-serif;font-size:38px;font-weight:800}
+.sticker .tag-corner{font-family:'Manrope',sans-serif;transform:none;border-radius:99px}
+.progress-card,.quick-card,.step-card,.store-picker,.new-card-form,.gains-form,.history-row,.recipe-card,.menu-servings,.reward-card{box-shadow:var(--shadow);border:1px solid var(--rule);background:var(--card)}
+.progress-card{border-radius:17px;padding:14px;margin-bottom:14px}
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.quick-card{min-height:112px;border-radius:16px;padding:13px;gap:5px}
+.quick-card .emoji{width:37px;height:37px;border-radius:12px;font-size:20px}
+.quick-card .t{font-size:13px;color:var(--green)}
+.quick-card .d{font-size:10.5px}
+.step-card{border-radius:14px;padding:11px;gap:9px}
+.badge{width:34px;height:34px}
+.add-row input{min-height:44px;border-radius:12px}
+.add-row button{border-radius:12px;background:var(--green);font-family:'Manrope',sans-serif;font-weight:800}
+.store-picker,.new-card-form,.gains-form{border-radius:16px}
+.recipe-card{border-radius:17px;padding:14px}
+.recipe-card h3{font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;color:var(--green)}
+.recipe-card button{border-radius:11px}
+.bottom-navigation{position:fixed;z-index:20;bottom:0;left:0;right:0;padding:0 10px max(8px,env(safe-area-inset-bottom));pointer-events:none}
+.navbar{pointer-events:auto;max-width:500px;margin:0 auto;background:rgba(255,254,250,.97);border:1px solid rgba(23,75,56,.12);border-radius:18px;box-shadow:0 6px 24px rgba(21,54,37,.13);padding:6px 4px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.nav-btn{border:0;background:transparent;min-width:0;padding:7px 2px 6px;gap:3px;cursor:pointer}
+.nav-btn .ic{font-family:Arial,sans-serif;font-size:20px;line-height:20px}
+.nav-btn .lb{font-family:'Manrope',sans-serif;font-size:9px;font-weight:700;letter-spacing:0}
+.nav-btn.active{background:var(--green-soft);color:var(--green)}
+.assistant-welcome{display:flex;gap:12px;align-items:flex-start;background:#EAF3E9;border:1px solid #D9E8DA;border-radius:18px;padding:15px;margin:4px 0 10px}
+.assistant-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:13px;background:var(--green);color:white;display:grid;place-items:center;font-size:22px}
+.assistant-welcome .eyebrow{font-size:9px;letter-spacing:1px;color:#52735D;font-weight:800}
+.assistant-welcome h2{font-size:15px;line-height:1.3;margin:3px 0 5px;color:var(--green)}
+.assistant-welcome p{font-size:11px;line-height:1.5;margin:0;color:#627567}
+.assistant-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.assistant-shortcuts button{border:1px solid var(--rule);border-radius:12px;background:var(--card);padding:11px 9px;text-align:left;color:var(--green);font:700 11px 'Manrope',sans-serif}
+.assistant-shortcuts button:last-child{grid-column:1/-1}
+.feature-note{font-size:10px;line-height:1.45;color:var(--muted);background:#fff;border-radius:10px;padding:9px 11px;margin:8px 0 14px}
+.store-offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 16px}
+.store-offer-grid a{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:12px 9px;color:var(--green);box-shadow:var(--shadow)}
+.store-offer-grid b{font-size:12px}.store-offer-grid span{font-size:9px;line-height:1.3;color:var(--muted)}
+.account-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.account-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;border:1px solid var(--rule);background:var(--card);border-radius:14px;padding:12px;color:var(--green)}
+.account-shortcuts button span{font-size:20px;font-weight:800}.account-shortcuts b{font-size:12px}.account-shortcuts small{font-size:10px;color:var(--muted)}
+@media(min-width:600px){body{padding:0}.app{min-height:100vh;border-radius:0;box-shadow:none}nav{bottom:0!important}.bottom-navigation{bottom:0!important}}
 </style>
 </head>
 <body>
@@ -662,13 +715,13 @@
     <div class="d">Consulte les promotions</div>
   </div>
 
-  <div class="quick-card" onclick="goTo('cashback')">
+  <div class="quick-card" onclick="goTo('offres')">
     <div class="emoji">✨</div>
     <div class="t">Assistant malin</div>
     <div class="d">Tes économies au quotidien</div>
   </div>
 
-  <div class="quick-card" onclick="goTo('fidelite')">
+  <div class="quick-card" onclick="goTo('compte')">
     <div class="emoji">👛</div>
     <div class="t">Mon portefeuille</div>
     <div class="d">Fidélité et avantages</div>
@@ -676,15 +729,26 @@
 </div>
 </section>
 
-        <section class="screen" id="screen-menus">
-      <div class="section-title first">🍽️ Mes menus</div>
+        <section class="screen" id="screen-assistant">
+      <section class="assistant-welcome">
+        <div class="assistant-avatar">✦</div>
+        <div><span class="eyebrow">VOTRE COACH COURSES</span><h2>Bonjour ! Comment puis-je vous aider ?</h2><p>Préparez vos repas, trouvez des idées et organisez vos achats au même endroit.</p></div>
+      </section>
+      <div class="assistant-shortcuts">
+        <button type="button" onclick="document.getElementById('recipeList').scrollIntoView({behavior:'smooth'})">🍽️ Idées de repas</button>
+        <button type="button" onclick="goTo('liste')">🛒 Organiser mes courses</button>
+        <button type="button" onclick="goTo('offres')">🏷️ Voir les bons plans</button>
+      </div>
+      <p class="feature-note">Les raccourcis et recettes sont disponibles. Les réponses générées par une IA connectée seront ajoutées dans une prochaine étape.</p>
+      <div class="section-title first">Mes menus de la semaine</div>
       <div class="section-sub">Explore 100 recettes variées. Choisis le nombre de personnes, ouvre un plat et ajoute ses ingrédients à ta liste.</div>
       <div class="menu-servings"><label for="menuServings">Nombre de personnes</label><div><button type="button" onclick="changeMenuServings(-1)" aria-label="Diminuer">−</button><input id="menuServings" type="number" min="1" max="12" value="2" onchange="renderRecipes()"><button type="button" onclick="changeMenuServings(1)" aria-label="Augmenter">+</button></div></div>
       <div id="recipeList"></div>
     </section>
 
 <section class="screen" id="screen-liste">
-      <div class="section-title first">Liste de courses</div>
+      <div class="section-title first">Ma liste de courses</div>
+      <div class="section-sub">Tous vos articles au même endroit. Cochez-les au fur et à mesure de vos achats.</div>
       <div class="store-picker">
         <div class="t">1. Choisir le magasin</div>
         <select class="store-select" id="storeSelect" onchange="onStoreChange()"></select>
@@ -707,8 +771,14 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-fidelite">
-      <div class="section-title first">Cartes de fidélité</div>
+    <section class="screen" id="screen-compte">
+      <div class="section-title first">Mon portefeuille</div>
+      <div class="section-sub">Retrouvez vos cartes de fidélité et vos avantages au même endroit.</div>
+      <div class="account-shortcuts">
+        <button type="button" onclick="goTo('gains')"><span>€</span><b>Mes économies</b><small>Consulter mon historique</small></button>
+        <button type="button" onclick="goTo('offres')"><span>％</span><b>Mes remboursements</b><small>Suivre mes démarches</small></button>
+      </div>
+      <div class="section-title">Mes cartes de fidélité</div>
       <div class="section-sub">Le numéro s'affiche en grand pour le montrer en caisse ou le saisir manuellement.</div>
       <div id="loyaltyList"></div>
       <div class="new-card-form">
@@ -720,8 +790,16 @@
       </div>
     </section>
 
-    <section class="screen" id="screen-cashback">
-      <div class="section-title first">Avant les courses</div>
+    <section class="screen" id="screen-offres">
+      <div class="section-title first">Promotions & économies</div>
+      <div class="store-offer-grid">
+        <a href="https://www.carrefour.fr/promotions" target="_blank" rel="noopener noreferrer"><b>Carrefour</b><span>Voir les promotions ↗</span></a>
+        <a href="https://www.e.leclerc" target="_blank" rel="noopener noreferrer"><b>E.Leclerc</b><span>Voir les offres ↗</span></a>
+        <a href="https://www.lidl.fr" target="_blank" rel="noopener noreferrer"><b>Lidl</b><span>Voir les catalogues ↗</span></a>
+      </div>
+      <div class="section-title">Mes démarches cashback</div>
+      <div class="section-sub">Cochez vos étapes avant et après les achats pour ne rien oublier.</div>
+      <div class="section-title">Avant les courses</div>
       <div id="listBefore"></div>
       <div class="add-row">
         <input type="text" id="newBeforeName" placeholder="+ ajouter une étape...">
@@ -754,14 +832,13 @@
       <div id="gainsList"></div>
     </section>
   </main>
-  <nav>
+  <nav class="bottom-navigation" aria-label="Navigation principale">
     <div class="navbar">
-      <div class="nav-btn active" data-screen="accueil" onclick="goTo('accueil')"><div class="ic">🏠</div><div class="lb">ACCUEIL</div></div>
-            <div class="nav-btn" data-screen="menus" onclick="goTo('menus')"><div class="ic">🍽️</div><div class="lb">MENUS</div></div>
-<div class="nav-btn" data-screen="liste" onclick="goTo('liste')"><div class="ic">📝</div><div class="lb">LISTE</div></div>
-      <div class="nav-btn" data-screen="fidelite" onclick="goTo('fidelite')"><div class="ic">💳</div><div class="lb">FIDÉLITÉ</div></div>
-      <div class="nav-btn" data-screen="cashback" onclick="goTo('cashback')"><div class="ic">🧾</div><div class="lb">CASHBACK</div></div>
-      <div class="nav-btn" data-screen="gains" onclick="goTo('gains')"><div class="ic">💰</div><div class="lb">GAINS</div></div>
+      <button class="nav-btn active" type="button" data-screen="accueil" onclick="goTo('accueil')"><span class="ic">⌂</span><span class="lb">Accueil</span></button>
+      <button class="nav-btn" type="button" data-screen="liste" onclick="goTo('liste')"><span class="ic">☷</span><span class="lb">Mes listes</span></button>
+      <button class="nav-btn" type="button" data-screen="assistant" onclick="goTo('assistant')"><span class="ic">✦</span><span class="lb">Assistant</span></button>
+      <button class="nav-btn" type="button" data-screen="offres" onclick="goTo('offres')"><span class="ic">％</span><span class="lb">Offres</span></button>
+      <button class="nav-btn" type="button" data-screen="compte" onclick="goTo('compte')"><span class="ic">♙</span><span class="lb">Mon compte</span></button>
     </div>
   </nav>
 </div>
