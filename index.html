@@ -717,6 +717,21 @@ main{padding:4px 16px 112px}
 
 .gift-wallet-toast{position:fixed;z-index:120;left:50%;bottom:88px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#174B38;color:#fff;border-radius:12px;padding:11px 15px;font:700 11px 'Manrope',sans-serif;box-shadow:0 8px 24px #102d1d33;transition:opacity .18s,transform .18s;max-width:90vw;text-align:center}
 .gift-wallet-toast.show{opacity:1;transform:translate(-50%,0)}
+
+.assistant-chat-card{background:#FFFEFA;border:1px solid var(--rule);border-radius:18px;padding:13px;margin:12px 0 18px;box-shadow:var(--shadow)}
+.assistant-chat-heading{display:flex;justify-content:space-between;align-items:center;color:#174B38}
+.assistant-chat-heading b{display:block;font-size:13px}.assistant-chat-heading small{display:block;font-size:9px;color:var(--muted);margin-top:3px}.assistant-chat-heading>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#E6F0E7;font-size:18px}
+.assistant-conversation{display:flex;flex-direction:column;gap:8px;max-height:250px;overflow:auto;padding:12px 0}
+.assistant-bubble{max-width:90%;padding:10px 12px;border-radius:13px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.assistant-bot{align-self:flex-start;background:#EEF4ED;color:#304638;border-bottom-left-radius:4px}
+.assistant-user{align-self:flex-end;background:#174B38;color:#fff;border-bottom-right-radius:4px}
+.assistant-prompt-chips{display:flex;gap:6px;overflow:auto;padding:2px 0 10px}
+.assistant-prompt-chips button,.assistant-recipe-actions button{flex:0 0 auto;border:1px solid var(--rule);border-radius:99px;background:#fff;color:#174B38;padding:7px 10px;font:700 9px 'Manrope',sans-serif}
+.assistant-composer{display:flex;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:13px;padding:5px;background:#fff}
+.assistant-composer input{border:0!important;outline:0!important;box-shadow:none!important;margin:0!important;min-width:0;flex:1;padding:8px!important;font:11px 'Manrope',sans-serif}
+.assistant-composer button{width:34px;height:34px;flex:0 0 34px;border:0;border-radius:10px;background:#174B38;color:#fff;font-size:19px;font-weight:800}
+.assistant-disclaimer{font-size:9px;color:var(--muted);line-height:1.4;margin:8px 1px 0}
+.assistant-recipe-actions{display:flex;flex-wrap:wrap;gap:6px}.assistant-action-link{align-self:flex-start;border:0;background:transparent;color:#174B38;font:800 10px 'Manrope',sans-serif;padding:4px 0}
 </style>
 </head>
 <body>
@@ -803,6 +818,20 @@ main{padding:4px 16px 112px}
         <button type="button" onclick="goTo('offres')">🏷️ Voir les bons plans</button>
       </div>
       <p class="feature-note">Les raccourcis et recettes sont disponibles. Les réponses générées par une IA connectée seront ajoutées dans une prochaine étape.</p>
+      <section class="assistant-chat-card" aria-label="Assistant de courses">
+        <div class="assistant-chat-heading"><div><b>Assistant malin</b><small>Suggestions locales à partir du catalogue de recettes</small></div><span>✦</span></div>
+        <div id="assistantConversation" class="assistant-conversation" aria-live="polite"></div>
+        <div class="assistant-prompt-chips">
+          <button type="button" onclick="assistantPrompt('Trouve-moi une idée de repas')">Une idée de repas</button>
+          <button type="button" onclick="assistantPrompt('Que cuisiner avec des pommes de terre ?')">Avec des pommes de terre</button>
+          <button type="button" onclick="assistantPrompt('Où en est ma liste de courses ?')">Ma liste de courses</button>
+        </div>
+        <form class="assistant-composer" onsubmit="event.preventDefault();assistantSend();">
+          <input id="assistantInput" type="text" maxlength="240" placeholder="Écris ta question…" autocomplete="off">
+          <button type="submit" aria-label="Envoyer">↑</button>
+        </form>
+        <p class="assistant-disclaimer">Cet assistant fonctionne localement avec les recettes et les données de l’application. Il ne s’agit pas encore d’une IA connectée.</p>
+      </section>
       <div class="section-title first">Mes menus de la semaine</div>
       <div class="section-sub">Explore 100 recettes variées. Choisis le nombre de personnes, ouvre un plat et ajoute ses ingrédients à ta liste.</div>
       <div class="menu-servings"><label for="menuServings">Nombre de personnes</label><div><button type="button" onclick="changeMenuServings(-1)" aria-label="Diminuer">−</button><input id="menuServings" type="number" min="1" max="12" value="2" onchange="renderRecipes()"><button type="button" onclick="changeMenuServings(1)" aria-label="Augmenter">+</button></div></div>
@@ -1367,6 +1396,58 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
     clearTimeout(window.__giftWalletToastTimer);
     window.__giftWalletToastTimer=setTimeout(function(){node.classList.remove('show');},2400);
   }
+
+  var assistantHistory=[];
+  try{assistantHistory=JSON.parse(localStorage.getItem('panierMalin:assistantHistory')||'[]');if(!Array.isArray(assistantHistory))assistantHistory=[];}catch(e){assistantHistory=[];}
+  function assistantNormalize(value){return String(value||'').toLocaleLowerCase('fr-FR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}
+  function assistantSave(){assistantHistory=assistantHistory.slice(-30);try{localStorage.setItem('panierMalin:assistantHistory',JSON.stringify(assistantHistory));}catch(e){}}
+  function assistantRender(){
+    var box=document.getElementById('assistantConversation');if(!box)return;
+    if(!assistantHistory.length){box.innerHTML='<div class="assistant-bubble assistant-bot">Bonjour ! Je peux t’aider à trouver une recette, à utiliser ta liste ou à retrouver les offres.</div>';return;}
+    box.innerHTML=assistantHistory.map(function(item){
+      var text='<div class="assistant-bubble '+(item.role==='user'?'assistant-user':'assistant-bot')+'">'+escapeHtml(item.text)+'</div>';
+      if(item.recipes&&item.recipes.length)text+='<div class="assistant-recipe-actions">'+item.recipes.map(function(id){var r=pool.find(function(x){return x.id===id;});return r?'<button type="button" data-assistant-recipe="'+escapeHtml(id)+'">🍽️ '+escapeHtml(r.name)+'</button>':'';}).join('')+'</div>';
+      if(item.action==='list')text+='<button type="button" class="assistant-action-link" data-assistant-action="list">Ouvrir ma liste de courses →</button>';
+      if(item.action==='offres')text+='<button type="button" class="assistant-action-link" data-assistant-action="offres">Voir les offres →</button>';
+      return text;
+    }).join('');
+    box.scrollTop=box.scrollHeight;
+  }
+  function assistantReply(question){
+    var q=assistantNormalize(question);
+    if(/\\b(liste|panier|courses|acheter|achats)\\b/.test(q)){
+      var total=courseItems.length,remainingCount=courseItems.filter(function(x){return !x.done;}).length;
+      return {text:total?'Ta liste contient '+total+' article'+(total>1?'s':'')+'. Il t’en reste '+remainingCount+' à acheter.':'Ta liste est vide pour le moment. Tu peux ajouter des articles ou les ingrédients d’une recette.',action:'list'};
+    }
+    if(/\\b(promo|promos|promotion|offre|offres|cashback|remboursement|catalogue)\\b/.test(q))return {text:'Tu peux consulter les catalogues des enseignes et ouvrir tes plateformes de cashback dans l’espace Offres. Les demandes de remboursement restent à valider directement sur les services concernés.',action:'offres'};
+    if(/\\b(economie|economies|gain|gains)\\b/.test(q))return {text:'Tes économies enregistrées sont disponibles dans Mon compte → Mes économies. Tu peux y ajouter tes gains manuellement.',action:'offres'};
+    var stop=['avec','pour','quoi','faire','cuisiner','recette','recettes','repas','idee','idees','trouve','moi','une','des','les','dans','mon','ma','mes','est','que','comment','veux','voudrais','donne'];
+    var terms=q.split(/[^a-z0-9]+/).filter(function(x){return x.length>=4&&!stop.includes(x);});
+    var matches=pool.map(function(r){
+      var hay=assistantNormalize([r.name,r.note].concat(r.ingredients.map(function(x){return x.n;})).join(' '));
+      var score=terms.reduce(function(n,term){return n+(hay.includes(term)?1:0);},0);
+      return {recipe:r,score:score};
+    }).filter(function(x){return x.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,3).map(function(x){return x.recipe.id;});
+    if(matches.length)return {text:'J’ai trouvé '+matches.length+' idée'+(matches.length>1?'s':'')+' qui pourraient te plaire. Ouvre une recette pour voir les ingrédients et la préparation :',recipes:matches};
+    return {text:'Je n’ai pas trouvé de correspondance précise dans mes recettes. Essaie avec un ingrédient (par exemple « pommes de terre », « poulet » ou « courgette »), ou demande-moi ta liste ou les offres.'};
+  }
+  function assistantSubmit(question){
+    var value=String(question||'').trim();if(!value)return;
+    assistantHistory.push({role:'user',text:value});
+    var reply=assistantReply(value);assistantHistory.push(Object.assign({role:'assistant'},reply));
+    assistantSave();assistantRender();
+    var input=document.getElementById('assistantInput');if(input)input.value='';
+  }
+  window.assistantSend=function(){var input=document.getElementById('assistantInput');assistantSubmit(input&&input.value);};
+  window.assistantPrompt=function(value){assistantSubmit(value);};
+  var assistantBox=document.getElementById('assistantConversation');
+  if(assistantBox)assistantBox.addEventListener('click',function(e){
+    var recipe=e.target.closest('[data-assistant-recipe]'),action=e.target.closest('[data-assistant-action]');
+    if(recipe)openMenuRecipe(recipe.dataset.assistantRecipe);
+    if(action&&action.dataset.assistantAction==='list')goTo('liste');
+    if(action&&action.dataset.assistantAction==='offres')goTo('offres');
+  });
+  assistantRender();
   var giftCards=[];
   try{giftCards=JSON.parse(localStorage.getItem('panierMalin:giftCards')||'[]');if(!Array.isArray(giftCards))giftCards=[];}catch(e){giftCards=[];}
   function saveGiftCards(){try{localStorage.setItem('panierMalin:giftCards',JSON.stringify(giftCards));}catch(e){giftToast('Impossible d’enregistrer : espace de stockage indisponible.');}}
