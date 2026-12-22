@@ -762,14 +762,14 @@ main{padding:4px 16px 112px}
   <main>
     <section class="screen active" id="screen-accueil">
       <div class="sticker">
-        <div class="tag-corner">CASHBACK</div>
-        <div class="label">TOTAL ÉCONOMISÉ</div>
+        <div class="tag-corner">SUIVI PERSONNEL</div>
+        <div class="label">ÉCONOMIES ENREGISTRÉES</div>
         <div class="amount" id="heroTotal">0,00€</div>
         <div class="caption" id="heroCaption">Aucun gain enregistré pour l'instant</div>
       </div>
       <div class="progress-card">
         <div class="row-between">
-          <span class="t">Étapes cashback du samedi</span>
+          <span class="t">Mes étapes pour les courses</span>
           <span class="n" id="progressCount">0 / 0</span>
         </div>
         <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%"></div></div>
@@ -849,7 +849,13 @@ main{padding:4px 16px 112px}
         <p class="assistant-disclaimer">Cet assistant fonctionne localement avec les recettes et les données de l’application. Il ne s’agit pas encore d’une IA connectée.</p>
       </section>
       <div class="section-title first">Mes menus de la semaine</div>
-      <div class="section-sub">Explore 100 recettes variées. Choisis le nombre de personnes, ouvre un plat et ajoute ses ingrédients à ta liste.</div>
+      <div class="section-sub">Planifie tes repas, adapte les portions et transforme ton menu en liste de courses.</div>
+      <div class="weekly-planner" aria-labelledby="weeklyPlannerTitle">
+        <div class="weekly-planner-heading"><div><span class="home-feature-kicker">ORGANISATION DE LA SEMAINE</span><h2 id="weeklyPlannerTitle">Mon menu de la semaine</h2><p>Sept idées de repas à personnaliser, sans répétition par défaut.</p></div><span class="weekly-planner-icon" aria-hidden="true">🍽️</span></div>
+        <div id="weeklyPlanList" class="weekly-plan-list" aria-live="polite"></div>
+        <button type="button" class="weekly-plan-add" data-week-action="add">Ajouter les ingrédients du menu à mes courses <span>→</span></button>
+        <p class="weekly-plan-note">Les quantités sont calculées selon le nombre de personnes choisi. Les prix restent à renseigner dans la liste de courses.</p>
+      </div>
       <div class="menu-servings"><label for="menuServings">Nombre de personnes</label><div><button type="button" onclick="changeMenuServings(-1)" aria-label="Diminuer">−</button><input id="menuServings" type="number" min="1" max="12" value="2" onchange="renderRecipes()"><button type="button" onclick="changeMenuServings(1)" aria-label="Augmenter">+</button></div></div>
       <div id="recipeList"></div>
     </section>
@@ -1115,8 +1121,9 @@ function removeItem(section, id){
   renderChecklist(section, section === 'before' ? 'listBefore' : 'listAfter'); renderProgress();
 }
 function renderProgress(){
-  const total = items.before.length + items.after.length;
-  const done = Object.values(checked).filter(Boolean).length;
+  const allItems = items.before.concat(items.after);
+  const total = allItems.length;
+  const done = allItems.filter(item => !!checked[item.id]).length;
   document.getElementById('progressCount').textContent = done + ' / ' + total;
   document.getElementById('progressBar').style.width = (total ? (done/total*100) : 0) + '%';
 }
@@ -1270,7 +1277,7 @@ function removeGain(id){
 function renderGains(){
   const total = gains.reduce((s,g) => s + g.amount, 0);
   document.getElementById('heroTotal').textContent = fmtEUR(total);
-  document.getElementById('heroCaption').textContent = gains.length ? gains.length + ' entrée' + (gains.length>1?'s':'') + ' enregistrée' + (gains.length>1?'s':'') : "Aucun gain enregistré pour l'instant";
+  document.getElementById('heroCaption').textContent = gains.length ? gains.length + ' gain' + (gains.length>1?'s':'') + ' saisi' + (gains.length>1?'s':'') + ' manuellement' : "Ajoute tes économies réellement obtenues pour suivre leur évolution";
   document.getElementById('gainsTotal').textContent = fmtEUR(total);
   document.getElementById('gainsCount').textContent = gains.length + ' semaine' + (gains.length!==1?'s':'') + ' enregistrée' + (gains.length!==1?'s':'');
   const list = document.getElementById('gainsList');
@@ -1430,6 +1437,76 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   function menuDishIllustration(recipe){var src=photos[recipe.id];return src?'<div class="menu-dish-art"><img class="menu-dish-photo" src="'+src+'" alt="'+escapeHtml(recipe.name)+'" loading="lazy"><span class="menu-dish-caption">Photo du plat</span></div>':'';}
   var pool=[],seenIds=new Set();
   MENU_BOOK.forEach(function(recipe){if(recipe&&recipe.id&&!seenIds.has(recipe.id)){seenIds.add(recipe.id);pool.push(recipe);}});
+
+  var weeklyDays=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  var weeklyPlan=[];
+  function saveWeeklyPlan(){try{localStorage.setItem('panierMalin:weeklyPlan',JSON.stringify(weeklyPlan));}catch(e){}}
+  function createWeeklyPlan(){
+    var candidates=shuffle(pool);
+    return weeklyDays.map(function(day,index){return {day:day,recipeId:candidates[index%Math.max(1,candidates.length)]?candidates[index%Math.max(1,candidates.length)].id:''};});
+  }
+  function loadWeeklyPlan(){
+    try{
+      var saved=JSON.parse(localStorage.getItem('panierMalin:weeklyPlan')||'null');
+      if(Array.isArray(saved)){
+        weeklyPlan=weeklyDays.map(function(day,index){
+          var item=saved.find(function(x){return x&&x.day===day;});
+          return {day:day,recipeId:item&&pool.some(function(r){return r.id===item.recipeId;})?item.recipeId:''};
+        });
+        if(weeklyPlan.some(function(x){return !x.recipeId;})){
+          var available=shuffle(pool.filter(function(r){return !weeklyPlan.some(function(x){return x.recipeId===r.id;});}));
+          weeklyPlan.forEach(function(x){if(!x.recipeId&&available.length)x.recipeId=available.pop().id;});
+        }
+      }else weeklyPlan=createWeeklyPlan();
+    }catch(e){weeklyPlan=createWeeklyPlan();}
+    saveWeeklyPlan();
+  }
+  function renderWeeklyPlanner(){
+    var box=document.getElementById('weeklyPlanList');if(!box)return;
+    box.innerHTML=weeklyPlan.map(function(item,index){
+      var recipe=pool.find(function(r){return r.id===item.recipeId;});
+      return '<article class="weekly-day"><span class="weekly-day-name">'+item.day+'</span><div class="weekly-day-meal"><b>'+escapeHtml(recipe?recipe.name:'Choisir un repas')+'</b><small>'+(recipe?escapeHtml(recipe.note||'Idée de repas'):'Aucune recette disponible')+'</small></div><button type="button" class="weekly-day-change" data-week-action="change" data-day-index="'+index+'" aria-label="Changer le repas du '+item.day+'">Changer</button></article>';
+    }).join('');
+  }
+  function changeWeeklyMeal(index){
+    var current=weeklyPlan[index];if(!current)return;
+    var used=weeklyPlan.filter(function(item,i){return i!==index;}).map(function(item){return item.recipeId;});
+    var choices=pool.filter(function(recipe){return !used.includes(recipe.id)&&recipe.id!==current.recipeId;});
+    if(!choices.length)choices=pool.filter(function(recipe){return recipe.id!==current.recipeId;});
+    if(!choices.length)return;
+    weeklyPlan[index].recipeId=choices[Math.floor(Math.random()*choices.length)].id;
+    saveWeeklyPlan();renderWeeklyPlanner();
+  }
+  function addWeeklyPlanToCourses(){
+    var servings=getMenuServings(),groups={};
+    weeklyPlan.forEach(function(item){
+      var recipe=pool.find(function(r){return r.id===item.recipeId;});if(!recipe)return;
+      (recipe.ingredients||[]).forEach(function(ingredient){
+        var name=String(ingredient.n||'').trim(),unit=String(ingredient.u||'').trim();
+        if(!name)return;
+        var key=assistantNormalize(name)+'|'+assistantNormalize(unit);
+        if(!groups[key])groups[key]={name:name,unit:unit,quantity:0};
+        groups[key].quantity+=Number(ingredient.q||0)*servings/2;
+      });
+    });
+    var entries=Object.keys(groups).map(function(key,index){
+      var item=groups[key],amount=Math.round(item.quantity*10)/10;
+      var qty=Number.isInteger(amount)?String(amount):String(amount).replace('.',',');
+      return {id:'week'+Date.now()+'_'+index,label:qty+(item.unit?' '+item.unit:'')+' '+item.name,quantity:1,price:0,done:false,weeklyPlan:true};
+    });
+    if(!entries.length)return;
+    courseItems=courseItems.filter(function(item){return !item.weeklyPlan;}).concat(entries);
+    safeSet('courseItems',JSON.stringify(courseItems));renderCourseItems();renderHomeBasket();
+    goTo('liste');
+  }
+  var weeklyBox=document.getElementById('weeklyPlanList');
+  if(weeklyBox)weeklyBox.addEventListener('click',function(event){
+    var button=event.target.closest('[data-week-action="change"]');if(button)changeWeeklyMeal(Number(button.dataset.dayIndex));
+  });
+  var weeklyAdd=document.querySelector('[data-week-action="add"]');
+  if(weeklyAdd)weeklyAdd.addEventListener('click',addWeeklyPlanToCourses);
+  loadWeeklyPlan();renderWeeklyPlanner();
+
   var initialIds=Array.from(document.querySelectorAll('#recipeList [data-menu-action="open"]')).map(function(b){return b.dataset.id;}).filter(function(id){return pool.some(function(r){return r.id===id;});});
   if(!initialIds.length)initialIds=pool.slice(0,Math.min(4,pool.length)).map(function(r){return r.id;});
   displayedMenuIds=initialIds.slice();
