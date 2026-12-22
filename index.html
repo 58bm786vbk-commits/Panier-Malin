@@ -857,6 +857,9 @@ main{padding:4px 16px 112px}
         <p class="weekly-plan-note">Les quantités sont calculées selon le nombre de personnes choisi. Les prix restent à renseigner dans la liste de courses.</p>
       </div>
       <div class="menu-servings"><label for="menuServings">Nombre de personnes</label><div><button type="button" onclick="changeMenuServings(-1)" aria-label="Diminuer">−</button><input id="menuServings" type="number" min="1" max="12" value="2" onchange="renderRecipes()"><button type="button" onclick="changeMenuServings(1)" aria-label="Augmenter">+</button></div></div>
+      <label class="recipe-search-label" for="recipeSearch">Rechercher dans les recettes</label>
+      <input id="recipeSearch" class="recipe-search-input" type="search" maxlength="80" placeholder="Ex. poulet, courgettes, pâtes…" autocomplete="off">
+      <p id="recipeSearchStatus" class="recipe-search-status" aria-live="polite"></p>
       <div id="recipeList"></div>
     </section>
 
@@ -1514,7 +1517,20 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   function shuffle(items){var result=items.slice();for(var i=result.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=result[i];result[i]=result[j];result[j]=tmp;}return result;}
   function refill(){remaining=shuffle(pool.filter(function(r){return !cycleSeen.has(r.id);}));if(!remaining.length){cycleSeen=new Set(lastBatchIds);remaining=shuffle(pool.filter(function(r){return !cycleSeen.has(r.id);}));}if(!remaining.length)remaining=shuffle(pool);}
   function recipeCard(r,servings){var ingredients=r.ingredients.map(function(x){return formatIngredient(x.q,x.u,x.n,servings);});var saved=favoriteMenuIds.includes(r.id);return '<article class="recipe-card">'+menuDishIllustration(r)+'<h3><button class="menu-recipe-name" type="button" data-menu-action="open" data-id="'+escapeHtml(r.id)+'">'+escapeHtml(r.name)+'</button></h3><p class="recipe-note">'+escapeHtml(r.note)+' · pour '+servings+' personne'+(servings>1?'s':'')+'</p><div class="recipe-ingredients">'+ingredients.map(function(x){return '<span>'+escapeHtml(x)+'</span>';}).join('')+'</div><button type="button" data-menu-action="add" data-id="'+escapeHtml(r.id)+'">Ajouter les ingrédients à ma liste</button><button class="menu-favorite-btn" type="button" data-menu-action="favorite" data-id="'+escapeHtml(r.id)+'">'+(saved?'♥ Dans mes recettes préférées':'♡ Ajouter à mes recettes préférées')+'</button></article>';}
-  renderRecipes=function(){var c=document.getElementById('recipeList');if(!c)return;var servings=getMenuServings();var chosen=displayedMenuIds.map(function(id){return pool.find(function(r){return r.id===id;});}).filter(Boolean);c.innerHTML=chosen.map(function(r){return recipeCard(r,servings);}).join('');var btn=document.getElementById('menuMoreBtn');if(btn)btn.textContent='Voir d’autres menus';};
+  renderRecipes=function(){
+    var c=document.getElementById('recipeList');if(!c)return;
+    var servings=getMenuServings(),input=document.getElementById('recipeSearch'),status=document.getElementById('recipeSearchStatus');
+    var query=assistantNormalize(input?input.value:'');
+    var chosen=query?pool.filter(function(recipe){
+      return assistantNormalize([recipe.name,recipe.note].concat((recipe.ingredients||[]).map(function(item){return item.n;})).join(' ')).includes(query);
+    }):displayedMenuIds.map(function(id){return pool.find(function(r){return r.id===id;});}).filter(Boolean);
+    c.innerHTML=chosen.length?chosen.map(function(recipe){return recipeCard(recipe,servings);}).join(''):'<div class="empty-note">Aucune recette trouvée. Essaie un autre ingrédient ou un autre mot-clé.</div>';
+    if(status)status.textContent=query?chosen.length+' recette'+(chosen.length>1?'s':'')+' trouvée'+(chosen.length>1?'s':'')+' dans le catalogue.':'';
+    var btn=document.getElementById('menuMoreBtn');
+    if(btn){btn.textContent='Voir d’autres menus';btn.hidden=!!query;}
+  };
+  var recipeSearch=document.getElementById('recipeSearch');
+  if(recipeSearch)recipeSearch.addEventListener('input',renderRecipes);
   showMoreMenus=function(){var list=document.getElementById('recipeList'),button=document.getElementById('menuMoreBtn');if(!list||!button||!pool.length)return;var count=Math.min(4,pool.length),batch=[];while(batch.length<count){if(!remaining.length)refill();var next=remaining.shift();if(!next||batch.some(function(r){return r.id===next.id;}))continue;batch.push(next);cycleSeen.add(next.id);}var servings=getMenuServings();list.insertAdjacentHTML('beforeend',batch.map(function(r){return recipeCard(r,servings);}).join(''));var ids=batch.map(function(r){return r.id;});displayedMenuIds=displayedMenuIds.concat(ids);lastBatchIds=ids;var cards=list.querySelectorAll('.recipe-card');if(cards.length>=batch.length)cards[cards.length-batch.length].scrollIntoView({behavior:'smooth',block:'start'});};
   openMenuRecipe=function(id){var r=pool.find(function(x){return x.id===id;});if(!r)return;var servings=getMenuServings(),steps=r.steps||MENU_METHODS[r.id]||['Prépare les ingrédients puis cuis jusqu’à ce que le plat soit prêt.'];var ingredients=r.ingredients.map(function(x){return '<li>'+escapeHtml(formatIngredient(x.q,x.u,x.n,servings))+'</li>';}).join('');var method=steps.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('');document.getElementById('menuRecipeContent').innerHTML=menuDishIllustration(r)+'<h2>'+escapeHtml(r.name)+'</h2><p class="recipe-note">'+escapeHtml(r.note)+' · pour '+servings+' personne'+(servings>1?'s':'')+'</p><h3>Ingrédients</h3><ul>'+ingredients+'</ul><h3>Préparation</h3><ol>'+method+'</ol><button class="menu-favorite-btn" type="button" data-recipe-action="favorite" data-id="'+escapeHtml(r.id)+'">'+(favoriteMenuIds.includes(r.id)?'♥ Retirer de mes recettes préférées':'♡ Ajouter à mes recettes préférées')+'</button><button type="button" data-recipe-action="add" data-id="'+escapeHtml(r.id)+'">Ajouter les ingrédients à ma liste</button>';document.getElementById('menuRecipeModal').classList.add('open');};
   closeMenuRecipe=function(){document.getElementById('menuRecipeModal').classList.remove('open');};
