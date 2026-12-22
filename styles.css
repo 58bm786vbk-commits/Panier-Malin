@@ -22,3 +22,21 @@ body{background:var(--bg);color:var(--ink)}
 .backup-status:empty{display:none}
 .backup-status.is-error{color:#A33D32}
 @media(max-width:360px){.backup-actions{grid-template-columns:1fr}}
+
+/* Planificateur hebdomadaire */
+.weekly-planner{margin:18px 0 20px;padding:16px;border:1px solid rgba(23,75,56,.12);border-radius:20px;background:linear-gradient(150deg,#fffefa 0%,#f0f5ed 100%);box-shadow:0 8px 22px rgba(24,56,39,.06)}
+.weekly-planner-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.weekly-planner-heading h2{margin:3px 0 4px;color:#174B38;font:700 21px Fraunces,serif}
+.weekly-planner-heading p{margin:0;color:#718075;font-size:11px;line-height:1.45}
+.weekly-planner-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#E6F0E7;font-size:22px}
+.weekly-plan-list{display:grid;gap:7px}
+.weekly-day{display:flex;align-items:center;gap:9px;padding:10px 9px;border:1px solid #e6ebe3;border-radius:13px;background:#fff}
+.weekly-day-name{flex:0 0 65px;color:#174B38;font:800 11px Manrope,sans-serif}
+.weekly-day-meal{flex:1;min-width:0}
+.weekly-day-meal b{display:block;overflow:hidden;color:#26382d;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.weekly-day-meal small{display:block;overflow:hidden;margin-top:3px;color:#879187;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.weekly-day-change{flex:0 0 auto;border:0;border-radius:9px;padding:8px 9px;background:#E6F0E7;color:#174B38;font:800 10px Manrope,sans-serif}
+.weekly-plan-add{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:11px;padding:13px 14px;border:0;border-radius:12px;background:#174B38;color:#fff;text-align:left;font:800 11px Manrope,sans-serif}
+.weekly-plan-add span{font-size:18px}
+.weekly-plan-note{margin:9px 1px 0;color:#7a877d;font-size:10px;line-height:1.45}
+@media(max-width:360px){.weekly-day-name{flex-basis:54px}.weekly-day{gap:6px;padding:9px 7px}.weekly-day-change{padding:7px}}
