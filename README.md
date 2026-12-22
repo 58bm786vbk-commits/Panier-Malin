@@ -16,7 +16,8 @@ Le manifeste est fourni par `manifest.webmanifest`. Le service worker `sw.js` me
 
 - Navigation mobile à cinq onglets : Accueil, Courses, Menus, Avantages et Profil. L'écran Menus regroupe le catalogue de recettes et l'assistant local.
 - Listes de courses avec ajout, coche, suppression, filtres (tout / à acheter / acheté), quantités, prix unitaires et estimation du total.
-- Catalogue de 104 recettes, portions ajustables, fiches de préparation et favoris.
+- Catalogue de recettes, portions ajustables, fiches de préparation et favoris.
+- Planificateur de sept repas hebdomadaires, personnalisables individuellement, avec génération d'une liste d'ingrédients regroupés par produit et unité.
 - Ajout des ingrédients d'une recette à la liste, avec filtrage temporaire des ingrédients ajoutés.
 - Tirage des menus sans répétition avant d'avoir parcouru le catalogue ; le début du cycle suivant évite les quatre derniers plats.
 - Assistant local : recherche de recettes par ingrédients, résumé de la liste et accès aux offres. L'historique est conservé sur l'appareil.
@@ -42,6 +43,7 @@ Aucun identifiant bancaire ni mot de passe de service partenaire n'est demandé.
 ## Limites fonctionnelles connues
 
 - L'assistant est un assistant local à règles et recherche dans le catalogue ; il n'est pas connecté à un modèle d'IA.
+- Le planificateur propose des idées issues du catalogue ; il ne connaît pas les préférences, allergies ou contraintes alimentaires tant qu'elles ne sont pas ajoutées manuellement.
 - Les prix, catalogues et promotions ne sont pas récupérés automatiquement auprès des enseignes.
 - Le cashback et les programmes partenaires restent des liens et démarches manuelles ; aucune connexion directe aux comptes n'est effectuée.
 - La lecture automatique des tickets de caisse (OCR) n'est pas intégrée.
