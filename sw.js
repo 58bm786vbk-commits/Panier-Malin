@@ -1,4 +1,4 @@
-const CACHE_NAME = 'panier-malin-shell-v3';
+const CACHE_NAME = 'panier-malin-shell-v5';
 const APP_SHELL = ['./', './index.html', './styles.css', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {

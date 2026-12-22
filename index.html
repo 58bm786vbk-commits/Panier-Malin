@@ -762,14 +762,14 @@ main{padding:4px 16px 112px}
   <main>
     <section class="screen active" id="screen-accueil">
       <div class="sticker">
-        <div class="tag-corner">CASHBACK</div>
-        <div class="label">TOTAL ÉCONOMISÉ</div>
+        <div class="tag-corner">SUIVI PERSONNEL</div>
+        <div class="label">ÉCONOMIES ENREGISTRÉES</div>
         <div class="amount" id="heroTotal">0,00€</div>
         <div class="caption" id="heroCaption">Aucun gain enregistré pour l'instant</div>
       </div>
       <div class="progress-card">
         <div class="row-between">
-          <span class="t">Étapes cashback du samedi</span>
+          <span class="t">Mes étapes pour les courses</span>
           <span class="n" id="progressCount">0 / 0</span>
         </div>
         <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%"></div></div>
@@ -849,8 +849,17 @@ main{padding:4px 16px 112px}
         <p class="assistant-disclaimer">Cet assistant fonctionne localement avec les recettes et les données de l’application. Il ne s’agit pas encore d’une IA connectée.</p>
       </section>
       <div class="section-title first">Mes menus de la semaine</div>
-      <div class="section-sub">Explore 100 recettes variées. Choisis le nombre de personnes, ouvre un plat et ajoute ses ingrédients à ta liste.</div>
+      <div class="section-sub">Planifie tes repas, adapte les portions et transforme ton menu en liste de courses.</div>
+      <div class="weekly-planner" aria-labelledby="weeklyPlannerTitle">
+        <div class="weekly-planner-heading"><div><span class="home-feature-kicker">ORGANISATION DE LA SEMAINE</span><h2 id="weeklyPlannerTitle">Mon menu de la semaine</h2><p>Sept idées de repas à personnaliser, sans répétition par défaut.</p></div><span class="weekly-planner-icon" aria-hidden="true">🍽️</span></div>
+        <div id="weeklyPlanList" class="weekly-plan-list" aria-live="polite"></div>
+        <button type="button" class="weekly-plan-add" data-week-action="add">Ajouter les ingrédients du menu à mes courses <span>→</span></button>
+        <p class="weekly-plan-note">Les quantités sont calculées selon le nombre de personnes choisi. Les prix restent à renseigner dans la liste de courses.</p>
+      </div>
       <div class="menu-servings"><label for="menuServings">Nombre de personnes</label><div><button type="button" onclick="changeMenuServings(-1)" aria-label="Diminuer">−</button><input id="menuServings" type="number" min="1" max="12" value="2" onchange="renderRecipes()"><button type="button" onclick="changeMenuServings(1)" aria-label="Augmenter">+</button></div></div>
+      <label class="recipe-search-label" for="recipeSearch">Rechercher dans les recettes</label>
+      <input id="recipeSearch" class="recipe-search-input" type="search" maxlength="80" placeholder="Ex. poulet, courgettes, pâtes…" autocomplete="off">
+      <p id="recipeSearchStatus" class="recipe-search-status" aria-live="polite"></p>
       <div id="recipeList"></div>
     </section>
 
@@ -917,6 +926,19 @@ main{padding:4px 16px 112px}
         </div>
         <button type="button" onclick="addGiftCard()">Enregistrer la carte cadeau</button>
       </div>
+      <section class="backup-panel" aria-labelledby="backupTitle">
+        <div class="backup-panel-heading">
+          <span class="backup-icon" aria-hidden="true">↗</span>
+          <div><h2 id="backupTitle">Sauvegarde de mes données</h2><p>Conserve une copie de tes listes, recettes préférées, cartes et historiques.</p></div>
+        </div>
+        <div class="backup-actions">
+          <button type="button" class="backup-primary" id="exportBackupBtn">Exporter mes données</button>
+          <button type="button" class="backup-secondary" id="importBackupBtn">Restaurer une sauvegarde</button>
+        </div>
+        <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+        <p class="backup-privacy">La sauvegarde est un fichier JSON enregistré sur ton appareil. Elle peut contenir les numéros de fidélité et codes de cartes cadeaux : conserve-la dans un endroit privé. Aucune donnée n'est envoyée sur un serveur.</p>
+        <p class="backup-status" id="backupStatus" role="status" aria-live="polite"></p>
+      </section>
     </section>
 
     <section class="screen" id="screen-offres">
@@ -974,10 +996,10 @@ main{padding:4px 16px 112px}
   <nav class="bottom-navigation" aria-label="Navigation principale">
     <div class="navbar">
       <button class="nav-btn active" type="button" data-screen="accueil" onclick="goTo('accueil')"><span class="ic">⌂</span><span class="lb">Accueil</span></button>
-      <button class="nav-btn" type="button" data-screen="liste" onclick="goTo('liste')"><span class="ic">☷</span><span class="lb">Mes listes</span></button>
-      <button class="nav-btn" type="button" data-screen="assistant" onclick="goTo('assistant')"><span class="ic">✦</span><span class="lb">Assistant</span></button>
-      <button class="nav-btn" type="button" data-screen="offres" onclick="goTo('offres')"><span class="ic">％</span><span class="lb">Offres</span></button>
-      <button class="nav-btn" type="button" data-screen="compte" onclick="goTo('compte')"><span class="ic">♙</span><span class="lb">Mon compte</span></button>
+      <button class="nav-btn" type="button" data-screen="liste" onclick="goTo('liste')"><span class="ic">☷</span><span class="lb">Courses</span></button>
+      <button class="nav-btn" type="button" data-screen="assistant" onclick="goTo('assistant')"><span class="ic">✦</span><span class="lb">Menus</span></button>
+      <button class="nav-btn" type="button" data-screen="offres" onclick="goTo('offres')"><span class="ic">％</span><span class="lb">Avantages</span></button>
+      <button class="nav-btn" type="button" data-screen="compte" onclick="goTo('compte')"><span class="ic">♙</span><span class="lb">Profil</span></button>
     </div>
   </nav>
 </div>
@@ -1102,8 +1124,9 @@ function removeItem(section, id){
   renderChecklist(section, section === 'before' ? 'listBefore' : 'listAfter'); renderProgress();
 }
 function renderProgress(){
-  const total = items.before.length + items.after.length;
-  const done = Object.values(checked).filter(Boolean).length;
+  const allItems = items.before.concat(items.after);
+  const total = allItems.length;
+  const done = allItems.filter(item => !!checked[item.id]).length;
   document.getElementById('progressCount').textContent = done + ' / ' + total;
   document.getElementById('progressBar').style.width = (total ? (done/total*100) : 0) + '%';
 }
@@ -1257,7 +1280,7 @@ function removeGain(id){
 function renderGains(){
   const total = gains.reduce((s,g) => s + g.amount, 0);
   document.getElementById('heroTotal').textContent = fmtEUR(total);
-  document.getElementById('heroCaption').textContent = gains.length ? gains.length + ' entrée' + (gains.length>1?'s':'') + ' enregistrée' + (gains.length>1?'s':'') : "Aucun gain enregistré pour l'instant";
+  document.getElementById('heroCaption').textContent = gains.length ? gains.length + ' gain' + (gains.length>1?'s':'') + ' saisi' + (gains.length>1?'s':'') + ' manuellement' : "Ajoute tes économies réellement obtenues pour suivre leur évolution";
   document.getElementById('gainsTotal').textContent = fmtEUR(total);
   document.getElementById('gainsCount').textContent = gains.length + ' semaine' + (gains.length!==1?'s':'') + ' enregistrée' + (gains.length!==1?'s':'');
   const list = document.getElementById('gainsList');
@@ -1417,6 +1440,76 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   function menuDishIllustration(recipe){var src=photos[recipe.id];return src?'<div class="menu-dish-art"><img class="menu-dish-photo" src="'+src+'" alt="'+escapeHtml(recipe.name)+'" loading="lazy"><span class="menu-dish-caption">Photo du plat</span></div>':'';}
   var pool=[],seenIds=new Set();
   MENU_BOOK.forEach(function(recipe){if(recipe&&recipe.id&&!seenIds.has(recipe.id)){seenIds.add(recipe.id);pool.push(recipe);}});
+
+  var weeklyDays=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+  var weeklyPlan=[];
+  function saveWeeklyPlan(){try{localStorage.setItem('panierMalin:weeklyPlan',JSON.stringify(weeklyPlan));}catch(e){}}
+  function createWeeklyPlan(){
+    var candidates=shuffle(pool);
+    return weeklyDays.map(function(day,index){return {day:day,recipeId:candidates[index%Math.max(1,candidates.length)]?candidates[index%Math.max(1,candidates.length)].id:''};});
+  }
+  function loadWeeklyPlan(){
+    try{
+      var saved=JSON.parse(localStorage.getItem('panierMalin:weeklyPlan')||'null');
+      if(Array.isArray(saved)){
+        weeklyPlan=weeklyDays.map(function(day,index){
+          var item=saved.find(function(x){return x&&x.day===day;});
+          return {day:day,recipeId:item&&pool.some(function(r){return r.id===item.recipeId;})?item.recipeId:''};
+        });
+        if(weeklyPlan.some(function(x){return !x.recipeId;})){
+          var available=shuffle(pool.filter(function(r){return !weeklyPlan.some(function(x){return x.recipeId===r.id;});}));
+          weeklyPlan.forEach(function(x){if(!x.recipeId&&available.length)x.recipeId=available.pop().id;});
+        }
+      }else weeklyPlan=createWeeklyPlan();
+    }catch(e){weeklyPlan=createWeeklyPlan();}
+    saveWeeklyPlan();
+  }
+  function renderWeeklyPlanner(){
+    var box=document.getElementById('weeklyPlanList');if(!box)return;
+    box.innerHTML=weeklyPlan.map(function(item,index){
+      var recipe=pool.find(function(r){return r.id===item.recipeId;});
+      return '<article class="weekly-day"><span class="weekly-day-name">'+item.day+'</span><div class="weekly-day-meal"><b>'+escapeHtml(recipe?recipe.name:'Choisir un repas')+'</b><small>'+(recipe?escapeHtml(recipe.note||'Idée de repas'):'Aucune recette disponible')+'</small></div><button type="button" class="weekly-day-change" data-week-action="change" data-day-index="'+index+'" aria-label="Changer le repas du '+item.day+'">Changer</button></article>';
+    }).join('');
+  }
+  function changeWeeklyMeal(index){
+    var current=weeklyPlan[index];if(!current)return;
+    var used=weeklyPlan.filter(function(item,i){return i!==index;}).map(function(item){return item.recipeId;});
+    var choices=pool.filter(function(recipe){return !used.includes(recipe.id)&&recipe.id!==current.recipeId;});
+    if(!choices.length)choices=pool.filter(function(recipe){return recipe.id!==current.recipeId;});
+    if(!choices.length)return;
+    weeklyPlan[index].recipeId=choices[Math.floor(Math.random()*choices.length)].id;
+    saveWeeklyPlan();renderWeeklyPlanner();
+  }
+  function addWeeklyPlanToCourses(){
+    var servings=getMenuServings(),groups={};
+    weeklyPlan.forEach(function(item){
+      var recipe=pool.find(function(r){return r.id===item.recipeId;});if(!recipe)return;
+      (recipe.ingredients||[]).forEach(function(ingredient){
+        var name=String(ingredient.n||'').trim(),unit=String(ingredient.u||'').trim();
+        if(!name)return;
+        var key=assistantNormalize(name)+'|'+assistantNormalize(unit);
+        if(!groups[key])groups[key]={name:name,unit:unit,quantity:0};
+        groups[key].quantity+=Number(ingredient.q||0)*servings/2;
+      });
+    });
+    var entries=Object.keys(groups).map(function(key,index){
+      var item=groups[key],amount=Math.round(item.quantity*10)/10;
+      var qty=Number.isInteger(amount)?String(amount):String(amount).replace('.',',');
+      return {id:'week'+Date.now()+'_'+index,label:qty+(item.unit?' '+item.unit:'')+' '+item.name,quantity:1,price:0,done:false,weeklyPlan:true};
+    });
+    if(!entries.length)return;
+    courseItems=courseItems.filter(function(item){return !item.weeklyPlan;}).concat(entries);
+    safeSet('courseItems',JSON.stringify(courseItems));renderCourseItems();renderHomeBasket();
+    goTo('liste');
+  }
+  var weeklyBox=document.getElementById('weeklyPlanList');
+  if(weeklyBox)weeklyBox.addEventListener('click',function(event){
+    var button=event.target.closest('[data-week-action="change"]');if(button)changeWeeklyMeal(Number(button.dataset.dayIndex));
+  });
+  var weeklyAdd=document.querySelector('[data-week-action="add"]');
+  if(weeklyAdd)weeklyAdd.addEventListener('click',addWeeklyPlanToCourses);
+  loadWeeklyPlan();renderWeeklyPlanner();
+
   var initialIds=Array.from(document.querySelectorAll('#recipeList [data-menu-action="open"]')).map(function(b){return b.dataset.id;}).filter(function(id){return pool.some(function(r){return r.id===id;});});
   if(!initialIds.length)initialIds=pool.slice(0,Math.min(4,pool.length)).map(function(r){return r.id;});
   displayedMenuIds=initialIds.slice();
@@ -1424,7 +1517,20 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   function shuffle(items){var result=items.slice();for(var i=result.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=result[i];result[i]=result[j];result[j]=tmp;}return result;}
   function refill(){remaining=shuffle(pool.filter(function(r){return !cycleSeen.has(r.id);}));if(!remaining.length){cycleSeen=new Set(lastBatchIds);remaining=shuffle(pool.filter(function(r){return !cycleSeen.has(r.id);}));}if(!remaining.length)remaining=shuffle(pool);}
   function recipeCard(r,servings){var ingredients=r.ingredients.map(function(x){return formatIngredient(x.q,x.u,x.n,servings);});var saved=favoriteMenuIds.includes(r.id);return '<article class="recipe-card">'+menuDishIllustration(r)+'<h3><button class="menu-recipe-name" type="button" data-menu-action="open" data-id="'+escapeHtml(r.id)+'">'+escapeHtml(r.name)+'</button></h3><p class="recipe-note">'+escapeHtml(r.note)+' · pour '+servings+' personne'+(servings>1?'s':'')+'</p><div class="recipe-ingredients">'+ingredients.map(function(x){return '<span>'+escapeHtml(x)+'</span>';}).join('')+'</div><button type="button" data-menu-action="add" data-id="'+escapeHtml(r.id)+'">Ajouter les ingrédients à ma liste</button><button class="menu-favorite-btn" type="button" data-menu-action="favorite" data-id="'+escapeHtml(r.id)+'">'+(saved?'♥ Dans mes recettes préférées':'♡ Ajouter à mes recettes préférées')+'</button></article>';}
-  renderRecipes=function(){var c=document.getElementById('recipeList');if(!c)return;var servings=getMenuServings();var chosen=displayedMenuIds.map(function(id){return pool.find(function(r){return r.id===id;});}).filter(Boolean);c.innerHTML=chosen.map(function(r){return recipeCard(r,servings);}).join('');var btn=document.getElementById('menuMoreBtn');if(btn)btn.textContent='Voir d’autres menus';};
+  renderRecipes=function(){
+    var c=document.getElementById('recipeList');if(!c)return;
+    var servings=getMenuServings(),input=document.getElementById('recipeSearch'),status=document.getElementById('recipeSearchStatus');
+    var query=assistantNormalize(input?input.value:'');
+    var chosen=query?pool.filter(function(recipe){
+      return assistantNormalize([recipe.name,recipe.note].concat((recipe.ingredients||[]).map(function(item){return item.n;})).join(' ')).includes(query);
+    }):displayedMenuIds.map(function(id){return pool.find(function(r){return r.id===id;});}).filter(Boolean);
+    c.innerHTML=chosen.length?chosen.map(function(recipe){return recipeCard(recipe,servings);}).join(''):'<div class="empty-note">Aucune recette trouvée. Essaie un autre ingrédient ou un autre mot-clé.</div>';
+    if(status)status.textContent=query?chosen.length+' recette'+(chosen.length>1?'s':'')+' trouvée'+(chosen.length>1?'s':'')+' dans le catalogue.':'';
+    var btn=document.getElementById('menuMoreBtn');
+    if(btn){btn.textContent='Voir d’autres menus';btn.hidden=!!query;}
+  };
+  var recipeSearch=document.getElementById('recipeSearch');
+  if(recipeSearch)recipeSearch.addEventListener('input',renderRecipes);
   showMoreMenus=function(){var list=document.getElementById('recipeList'),button=document.getElementById('menuMoreBtn');if(!list||!button||!pool.length)return;var count=Math.min(4,pool.length),batch=[];while(batch.length<count){if(!remaining.length)refill();var next=remaining.shift();if(!next||batch.some(function(r){return r.id===next.id;}))continue;batch.push(next);cycleSeen.add(next.id);}var servings=getMenuServings();list.insertAdjacentHTML('beforeend',batch.map(function(r){return recipeCard(r,servings);}).join(''));var ids=batch.map(function(r){return r.id;});displayedMenuIds=displayedMenuIds.concat(ids);lastBatchIds=ids;var cards=list.querySelectorAll('.recipe-card');if(cards.length>=batch.length)cards[cards.length-batch.length].scrollIntoView({behavior:'smooth',block:'start'});};
   openMenuRecipe=function(id){var r=pool.find(function(x){return x.id===id;});if(!r)return;var servings=getMenuServings(),steps=r.steps||MENU_METHODS[r.id]||['Prépare les ingrédients puis cuis jusqu’à ce que le plat soit prêt.'];var ingredients=r.ingredients.map(function(x){return '<li>'+escapeHtml(formatIngredient(x.q,x.u,x.n,servings))+'</li>';}).join('');var method=steps.map(function(x){return '<li>'+escapeHtml(x)+'</li>';}).join('');document.getElementById('menuRecipeContent').innerHTML=menuDishIllustration(r)+'<h2>'+escapeHtml(r.name)+'</h2><p class="recipe-note">'+escapeHtml(r.note)+' · pour '+servings+' personne'+(servings>1?'s':'')+'</p><h3>Ingrédients</h3><ul>'+ingredients+'</ul><h3>Préparation</h3><ol>'+method+'</ol><button class="menu-favorite-btn" type="button" data-recipe-action="favorite" data-id="'+escapeHtml(r.id)+'">'+(favoriteMenuIds.includes(r.id)?'♥ Retirer de mes recettes préférées':'♡ Ajouter à mes recettes préférées')+'</button><button type="button" data-recipe-action="add" data-id="'+escapeHtml(r.id)+'">Ajouter les ingrédients à ma liste</button>';document.getElementById('menuRecipeModal').classList.add('open');};
   closeMenuRecipe=function(){document.getElementById('menuRecipeModal').classList.remove('open');};
@@ -1529,6 +1635,92 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   renderGiftCards();
 
   renderRecipes();renderFavoriteMenus();
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var PREFIX='panierMalin:';
+  var LEGACY_KEY='panier-malin-v02';
+  var MAX_BACKUP_BYTES=2*1024*1024;
+  var exportButton=document.getElementById('exportBackupBtn');
+  var importButton=document.getElementById('importBackupBtn');
+  var fileInput=document.getElementById('backupFileInput');
+  var status=document.getElementById('backupStatus');
+  if(!exportButton||!importButton||!fileInput||!status)return;
+
+  function appKeys(){
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++){
+      var key=localStorage.key(i);
+      if(key===LEGACY_KEY||key.indexOf(PREFIX)===0)keys.push(key);
+    }
+    return keys.sort();
+  }
+  function setStatus(message,isError){
+    status.textContent=message;
+    status.classList.toggle('is-error',!!isError);
+  }
+  function exportBackup(){
+    try{
+      var entries=appKeys().map(function(key){return [key,localStorage.getItem(key)];});
+      var payload={app:'Panier Malin',formatVersion:1,exportedAt:new Date().toISOString(),entries:entries};
+      var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      var url=URL.createObjectURL(blob);
+      var link=document.createElement('a');
+      var date=new Date().toISOString().slice(0,10);
+      link.href=url;
+      link.download='panier-malin-sauvegarde-'+date+'.json';
+      link.style.display='none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      setStatus(entries.length+' élément(s) sauvegardé(s). Garde ce fichier dans un endroit sûr.');
+    }catch(error){
+      setStatus('La sauvegarde n’a pas pu être créée. Vérifie l’espace disponible sur ton appareil.',true);
+    }
+  }
+  function validBackup(payload){
+    if(!payload||payload.app!=='Panier Malin'||payload.formatVersion!==1||!Array.isArray(payload.entries))return false;
+    if(payload.entries.length>100)return false;
+    return payload.entries.length>0&&payload.entries.every(function(entry){
+      return Array.isArray(entry)&&entry.length===2&&typeof entry[0]==='string'&&typeof entry[1]==='string'&&(entry[0]===LEGACY_KEY||entry[0].indexOf(PREFIX)===0);
+    });
+  }
+  function restoreBackup(file){
+    if(!file)return;
+    if(file.size>MAX_BACKUP_BYTES){setStatus('Fichier trop volumineux : sélectionne une sauvegarde Panier Malin valide.',true);return;}
+    var reader=new FileReader();
+    reader.onerror=function(){setStatus('Impossible de lire ce fichier.',true);};
+    reader.onload=function(){
+      var payload;
+      try{payload=JSON.parse(String(reader.result||''));}catch(error){setStatus('Ce fichier ne contient pas une sauvegarde JSON valide.',true);return;}
+      if(!validBackup(payload)){setStatus('Format non reconnu. Utilise un fichier exporté depuis Panier Malin.',true);return;}
+      if(!window.confirm('Restaurer cette sauvegarde ? Les données Panier Malin actuellement présentes sur cet appareil seront remplacées. Les autres données du navigateur ne seront pas touchées.'))return;
+      var previous=appKeys().map(function(key){return [key,localStorage.getItem(key)];});
+      try{
+        previous.forEach(function(entry){localStorage.removeItem(entry[0]);});
+        payload.entries.forEach(function(entry){localStorage.setItem(entry[0],entry[1]);});
+        setStatus('Sauvegarde restaurée. Panier Malin va se recharger.');
+        window.setTimeout(function(){window.location.reload();},700);
+      }catch(error){
+        try{
+          appKeys().forEach(function(key){localStorage.removeItem(key);});
+          previous.forEach(function(entry){localStorage.setItem(entry[0],entry[1]);});
+        }catch(rollbackError){}
+        setStatus('Restauration impossible : les anciennes données ont été conservées autant que possible.',true);
+      }
+    };
+    reader.readAsText(file);
+  }
+  exportButton.addEventListener('click',exportBackup);
+  importButton.addEventListener('click',function(){fileInput.click();});
+  fileInput.addEventListener('change',function(){
+    restoreBackup(fileInput.files&&fileInput.files[0]);
+    fileInput.value='';
+  });
 })();
 </script>
 
