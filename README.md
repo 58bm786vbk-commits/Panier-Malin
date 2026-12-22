@@ -16,7 +16,7 @@ Le manifeste est fourni par `manifest.webmanifest`. Le service worker `sw.js` me
 
 - Navigation mobile à cinq onglets : Accueil, Courses, Menus, Avantages et Profil. L'écran Menus regroupe le catalogue de recettes et l'assistant local.
 - Listes de courses avec ajout, coche, suppression, filtres (tout / à acheter / acheté), quantités, prix unitaires et estimation du total.
-- Catalogue de recettes, portions ajustables, fiches de préparation et favoris.
+- Catalogue de recettes avec recherche par nom, note et ingrédients, portions ajustables, fiches de préparation et favoris.
 - Planificateur de sept repas hebdomadaires, personnalisables individuellement, avec génération d'une liste d'ingrédients regroupés par produit et unité.
 - Ajout des ingrédients d'une recette à la liste, avec filtrage temporaire des ingrédients ajoutés.
 - Tirage des menus sans répétition avant d'avoir parcouru le catalogue ; le début du cycle suivant évite les quatre derniers plats.
