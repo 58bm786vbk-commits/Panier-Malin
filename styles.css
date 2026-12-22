@@ -6,3 +6,19 @@ body{background:var(--bg);color:var(--ink)}
 .primary{background:#174B38}
 .bottom-nav{background:#FFFEFA;border-color:#DCE7DD}
 .nav-item.active{color:#174B38}
+
+/* Sauvegarde locale — protection des données personnelles */
+.backup-panel{margin:22px 0 18px;padding:16px;border:1px solid rgba(23,75,56,.14);border-radius:18px;background:#FFFEFA;box-shadow:0 7px 22px rgba(24,56,39,.06)}
+.backup-panel-heading{display:flex;align-items:flex-start;gap:11px}
+.backup-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#E6F0E7;color:#174B38;font-size:21px;font-weight:800}
+.backup-panel h2{margin:1px 0 5px;color:#174B38;font:800 14px Manrope,system-ui,sans-serif}
+.backup-panel-heading p{margin:0;color:#718075;font-size:11px;line-height:1.5}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 10px}
+.backup-actions button{min-height:43px;border:0;border-radius:11px;padding:9px 10px;font:800 11px Manrope,system-ui,sans-serif;cursor:pointer}
+.backup-primary{background:#174B38;color:#fff}
+.backup-secondary{background:#E6F0E7;color:#174B38}
+.backup-privacy{margin:0;color:#7A877D;font-size:10px;line-height:1.5}
+.backup-status{min-height:0;margin:8px 0 0;color:#245B3E;font-size:11px;line-height:1.45}
+.backup-status:empty{display:none}
+.backup-status.is-error{color:#A33D32}
+@media(max-width:360px){.backup-actions{grid-template-columns:1fr}}
