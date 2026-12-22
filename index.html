@@ -917,6 +917,19 @@ main{padding:4px 16px 112px}
         </div>
         <button type="button" onclick="addGiftCard()">Enregistrer la carte cadeau</button>
       </div>
+      <section class="backup-panel" aria-labelledby="backupTitle">
+        <div class="backup-panel-heading">
+          <span class="backup-icon" aria-hidden="true">↗</span>
+          <div><h2 id="backupTitle">Sauvegarde de mes données</h2><p>Conserve une copie de tes listes, recettes préférées, cartes et historiques.</p></div>
+        </div>
+        <div class="backup-actions">
+          <button type="button" class="backup-primary" id="exportBackupBtn">Exporter mes données</button>
+          <button type="button" class="backup-secondary" id="importBackupBtn">Restaurer une sauvegarde</button>
+        </div>
+        <input type="file" id="backupFileInput" accept=".json,application/json" hidden>
+        <p class="backup-privacy">La sauvegarde est un fichier JSON enregistré sur ton appareil. Elle peut contenir les numéros de fidélité et codes de cartes cadeaux : conserve-la dans un endroit privé. Aucune donnée n'est envoyée sur un serveur.</p>
+        <p class="backup-status" id="backupStatus" role="status" aria-live="polite"></p>
+      </section>
     </section>
 
     <section class="screen" id="screen-offres">
@@ -1529,6 +1542,92 @@ ensureMenuEnhancements();renderRecipes();renderFavoriteMenus();
   renderGiftCards();
 
   renderRecipes();renderFavoriteMenus();
+})();
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var PREFIX='panierMalin:';
+  var LEGACY_KEY='panier-malin-v02';
+  var MAX_BACKUP_BYTES=2*1024*1024;
+  var exportButton=document.getElementById('exportBackupBtn');
+  var importButton=document.getElementById('importBackupBtn');
+  var fileInput=document.getElementById('backupFileInput');
+  var status=document.getElementById('backupStatus');
+  if(!exportButton||!importButton||!fileInput||!status)return;
+
+  function appKeys(){
+    var keys=[];
+    for(var i=0;i<localStorage.length;i++){
+      var key=localStorage.key(i);
+      if(key===LEGACY_KEY||key.indexOf(PREFIX)===0)keys.push(key);
+    }
+    return keys.sort();
+  }
+  function setStatus(message,isError){
+    status.textContent=message;
+    status.classList.toggle('is-error',!!isError);
+  }
+  function exportBackup(){
+    try{
+      var entries=appKeys().map(function(key){return [key,localStorage.getItem(key)];});
+      var payload={app:'Panier Malin',formatVersion:1,exportedAt:new Date().toISOString(),entries:entries};
+      var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+      var url=URL.createObjectURL(blob);
+      var link=document.createElement('a');
+      var date=new Date().toISOString().slice(0,10);
+      link.href=url;
+      link.download='panier-malin-sauvegarde-'+date+'.json';
+      link.style.display='none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      setStatus(entries.length+' élément(s) sauvegardé(s). Garde ce fichier dans un endroit sûr.');
+    }catch(error){
+      setStatus('La sauvegarde n’a pas pu être créée. Vérifie l’espace disponible sur ton appareil.',true);
+    }
+  }
+  function validBackup(payload){
+    if(!payload||payload.app!=='Panier Malin'||payload.formatVersion!==1||!Array.isArray(payload.entries))return false;
+    if(payload.entries.length>100)return false;
+    return payload.entries.length>0&&payload.entries.every(function(entry){
+      return Array.isArray(entry)&&entry.length===2&&typeof entry[0]==='string'&&typeof entry[1]==='string'&&(entry[0]===LEGACY_KEY||entry[0].indexOf(PREFIX)===0);
+    });
+  }
+  function restoreBackup(file){
+    if(!file)return;
+    if(file.size>MAX_BACKUP_BYTES){setStatus('Fichier trop volumineux : sélectionne une sauvegarde Panier Malin valide.',true);return;}
+    var reader=new FileReader();
+    reader.onerror=function(){setStatus('Impossible de lire ce fichier.',true);};
+    reader.onload=function(){
+      var payload;
+      try{payload=JSON.parse(String(reader.result||''));}catch(error){setStatus('Ce fichier ne contient pas une sauvegarde JSON valide.',true);return;}
+      if(!validBackup(payload)){setStatus('Format non reconnu. Utilise un fichier exporté depuis Panier Malin.',true);return;}
+      if(!window.confirm('Restaurer cette sauvegarde ? Les données Panier Malin actuellement présentes sur cet appareil seront remplacées. Les autres données du navigateur ne seront pas touchées.'))return;
+      var previous=appKeys().map(function(key){return [key,localStorage.getItem(key)];});
+      try{
+        previous.forEach(function(entry){localStorage.removeItem(entry[0]);});
+        payload.entries.forEach(function(entry){localStorage.setItem(entry[0],entry[1]);});
+        setStatus('Sauvegarde restaurée. Panier Malin va se recharger.');
+        window.setTimeout(function(){window.location.reload();},700);
+      }catch(error){
+        try{
+          appKeys().forEach(function(key){localStorage.removeItem(key);});
+          previous.forEach(function(entry){localStorage.setItem(entry[0],entry[1]);});
+        }catch(rollbackError){}
+        setStatus('Restauration impossible : les anciennes données ont été conservées autant que possible.',true);
+      }
+    };
+    reader.readAsText(file);
+  }
+  exportButton.addEventListener('click',exportBackup);
+  importButton.addEventListener('click',function(){fileInput.click();});
+  fileInput.addEventListener('change',function(){
+    restoreBackup(fileInput.files&&fileInput.files[0]);
+    fileInput.value='';
+  });
 })();
 </script>
 
