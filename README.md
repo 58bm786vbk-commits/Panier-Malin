@@ -14,13 +14,14 @@ Le manifeste est fourni par `manifest.webmanifest`. Le service worker `sw.js` me
 
 ## Fonctions locales présentes
 
-- Navigation mobile à cinq onglets : Accueil, Mes listes, Assistant, Offres et Mon compte.
+- Navigation mobile à cinq onglets : Accueil, Courses, Menus, Avantages et Profil. L'écran Menus regroupe le catalogue de recettes et l'assistant local.
 - Listes de courses avec ajout, coche, suppression, filtres (tout / à acheter / acheté), quantités, prix unitaires et estimation du total.
 - Catalogue de 104 recettes, portions ajustables, fiches de préparation et favoris.
 - Ajout des ingrédients d'une recette à la liste, avec filtrage temporaire des ingrédients ajoutés.
 - Tirage des menus sans répétition avant d'avoir parcouru le catalogue ; le début du cycle suivant évite les quatre derniers plats.
 - Assistant local : recherche de recettes par ingrédients, résumé de la liste et accès aux offres. L'historique est conservé sur l'appareil.
 - Suivi manuel des étapes avant / après les courses et des gains.
+- Export et restauration d'une sauvegarde locale JSON couvrant les clés de stockage Panier Malin, sans toucher aux autres données du navigateur.
 - Cartes de fidélité et portefeuille de cartes cadeaux avec masquage du code dans la liste et affichage à la demande.
 - Liens vers les catalogues des enseignes et les plateformes de cashback.
 
@@ -45,5 +46,5 @@ Aucun identifiant bancaire ni mot de passe de service partenaire n'est demandé.
 - Le cashback et les programmes partenaires restent des liens et démarches manuelles ; aucune connexion directe aux comptes n'est effectuée.
 - La lecture automatique des tickets de caisse (OCR) n'est pas intégrée.
 - Les cartes cadeaux sont stockées localement ; le solde doit être mis à jour manuellement. Le code affiché n'est pas un code-barres généré.
-- Les données sont locales à l'appareil et au navigateur ; aucune synchronisation multi-appareils n'est disponible.
+- Les données sont locales à l'appareil et au navigateur ; aucune synchronisation multi-appareils n'est disponible. Une sauvegarde JSON peut être exportée depuis Profil puis restaurée sur un appareil compatible. Le fichier contient les informations personnelles saisies dans l'application (notamment les cartes) et doit être conservé de façon privée.
 - Les photos de recettes ne sont disponibles que pour une partie du catalogue et sont chargées depuis des hébergeurs externes.
